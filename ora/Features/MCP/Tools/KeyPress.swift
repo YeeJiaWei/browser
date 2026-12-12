@@ -8,6 +8,8 @@ struct KeyPress: Equatable {
     let modifiers: KeyModifiers
     let command: String?
 
+    static let clipboardRefusal = "The clipboard is not available to the agent. Use the type action to enter text."
+
     // Parses one key combo such as "cmd+a", "Enter" or "shift+Tab".
     static func parse(_ combo: String) throws -> KeyPress {
         let parts = combo.components(separatedBy: "+")
@@ -46,6 +48,9 @@ struct KeyPress: Equatable {
     private static func characterKey(_ keyPart: String, modifiers: KeyModifiers, printable: Bool) throws -> KeyPress {
         guard keyPart.count == 1, let character = keyPart.first else {
             throw AgentError("Unknown key \"\(keyPart)\".")
+        }
+        if isClipboardShortcut(Character(character.lowercased()), modifiers: modifiers) {
+            throw AgentError(clipboardRefusal)
         }
         let key: String
         let code: String
@@ -94,16 +99,16 @@ struct KeyPress: Equatable {
         return ("F\(number)", "F\(number)", 111 + number)
     }
 
+    // Tells whether a shortcut is cut, copy or paste.
+    private static func isClipboardShortcut(_ letter: Character, modifiers: KeyModifiers) -> Bool {
+        !modifiers.isDisjoint(with: [.meta, .ctrl]) && "cxv".contains(letter)
+    }
+
     // Returns the editing command a shortcut runs (a key event alone does not run it).
     private static func editingCommand(_ letter: Character, modifiers: KeyModifiers) -> String? {
         guard !modifiers.isDisjoint(with: [.meta, .ctrl]), !modifiers.contains(.alt) else { return nil }
         switch (letter, modifiers.contains(.shift)) {
         case ("a", false): return "selectAll"
-        case ("c", false): return "copy"
-        case ("x", false): return "cut"
-        case ("v", false): return "paste"
-        case ("z", false): return "undo"
-        case ("z", true): return "redo"
         default: return nil
         }
     }

@@ -108,15 +108,10 @@ enum WebKitInputEvents {
         webView.insertText(text)
     }
 
-    // Runs an editing command (selectAll, copy, cut, paste, undo, redo) on the web view's focused frame.
+    // Runs the select-all editing command on the web view's focused frame.
     static func editingCommand(_ name: String, on webView: WKWebView) {
-        switch name {
-        case "undo": webView.undoManager?.undo()
-        case "redo": webView.undoManager?.redo()
-        default:
-            let selector = NSSelectorFromString("\(name):")
-            if webView.responds(to: selector) { webView.perform(selector, with: nil) }
-        }
+        guard name == "selectAll" else { return }
+        webView.selectAll(nil)
     }
 
     // Returns the window of a web view, which native events need.
