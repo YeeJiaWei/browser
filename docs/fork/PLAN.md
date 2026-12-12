@@ -107,6 +107,14 @@ Not in v1: `device` (WebKit cannot emulate a viewport without a window resize),
 - **Input events.** Prefer real `NSEvent`s sent to the web view (`isTrusted` is true), with no
   app activation and no window focus change. If that cannot work for a background tab, fall
   back to JS-dispatched events and say so in the tool result notes of the plan.
+- **Agent cursor.** When a session moves, clicks, types or scrolls in a tab, Ora shows an agent
+  cursor over that tab's page, so the user can see where the agent works:
+  - a native overlay above the web view (AppKit/SwiftUI), not an element in the page, so the
+    page cannot see it and it is not in the agent's screenshots;
+  - the cursor glides to the target point before the action, shows a short ripple on a click,
+    and carries a small label with the session name;
+  - it fades out 3 s after the session's last action and never takes mouse events;
+  - each tab keeps its own cursor position; it is drawn only while the tab is on screen.
 - **Engine boundary.** Tools talk to a small protocol (`AgentPage`: load, evaluate, snapshot,
   input, cookies). Only its WebKit implementation touches `WKWebView`. This keeps a later
   engine change local.
@@ -119,6 +127,7 @@ ora/Features/MCP/
   Tools/       ToolRouter, ToolSchemas, one file per tool group
   Engine/      AgentPage protocol, WebKitAgentPage, AgentTabRegistry (tab ids, ownership)
   Buffers/     ConsoleBuffer, NetworkBuffer
+  Cursor/      AgentCursorOverlay (view), AgentCursorState (position per tab)
 ora/Resources/WebScripts/mcp/   the JS copied from chrome-mcp, plus console and network hooks
 ```
 
@@ -138,6 +147,8 @@ Stage 2, against a local HTML fixture page served from a temp folder:
 - Click on a button runs its handler; typing fills an input; `form_input` sets a value.
 - `read_console` shows a `console.error`; `read_network` shows a `fetch` with its status.
 - `file_upload` puts a file into an `<input type=file>`.
+- With the session tab active, a click shows the agent cursor at the click point, and the
+  screenshot the tool returns does not contain it.
 
 ---
 
