@@ -32,6 +32,55 @@ enum ToolSchemas {
                 ["tab_id": tabID, "url": ["type": "string", "description": "URL, or back, forward, reload"]],
                 required: ["tab_id", "url"]
             )
+        ] + pageTools
+    }
+
+    private static var pageTools: [[String: Any]] {
+        [
+            tool(
+                "read_page",
+                "Accessibility-style tree of the page with element refs (ref_N).",
+                [
+                    "tab_id": tabID,
+                    "filter": [
+                        "type": "string",
+                        "enum": ["all", "interactive"],
+                        "description": "all includes hidden nodes; interactive lists only controls"
+                    ],
+                    "depth": ["type": "number", "description": "Max depth (default 15)"],
+                    "ref_id": ["type": "string", "description": "Start at this element"],
+                    "max_chars": ["type": "number", "description": "Max output length (default 50000)"]
+                ],
+                required: ["tab_id"]
+            ),
+            tool(
+                "find",
+                "Find up to 20 elements whose role, name, text, label, placeholder or href contain the query words.",
+                ["tab_id": tabID, "query": ["type": "string"]],
+                required: ["tab_id", "query"]
+            ),
+            tool(
+                "get_page_text",
+                "Main text of the page (article or main if present, else body).",
+                ["tab_id": tabID, "max_chars": ["type": "number", "description": "Max output length (default 50000)"]],
+                required: ["tab_id"]
+            ),
+            tool(
+                "form_input",
+                "Set the value of an input, textarea, select, checkbox, radio or contenteditable element by ref.",
+                [
+                    "tab_id": tabID,
+                    "ref": ["type": "string"],
+                    "value": ["description": "Value; true/false for checkboxes"]
+                ],
+                required: ["tab_id", "ref", "value"]
+            ),
+            tool(
+                "javascript",
+                "Run JavaScript in the page (top-level await allowed); returns the last expression as JSON.",
+                ["tab_id": tabID, "code": ["type": "string"]],
+                required: ["tab_id", "code"]
+            )
         ]
     }
 

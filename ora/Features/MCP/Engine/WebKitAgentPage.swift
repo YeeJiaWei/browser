@@ -90,7 +90,7 @@ final class WebKitAgentPage: AgentPage {
     func evaluate(_ script: String, in world: AgentScriptWorld) async throws -> Any? {
         try await withCheckedThrowingContinuation { continuation in
             webView.evaluateJavaScript(script, in: nil, in: contentWorld(world)) { result in
-                continuation.resume(with: result.map { Self.unwrap($0) })
+                continuation.resume(with: result.map { Self.unwrap($0) }.mapError(Self.scriptError))
             }
         }
     }
@@ -99,7 +99,7 @@ final class WebKitAgentPage: AgentPage {
     func callAsync(_ body: String, arguments: [String: Any], in world: AgentScriptWorld) async throws -> Any? {
         try await withCheckedThrowingContinuation { continuation in
             webView.callAsyncJavaScript(body, arguments: arguments, in: nil, in: contentWorld(world)) { result in
-                continuation.resume(with: result.map { Self.unwrap($0) })
+                continuation.resume(with: result.map { Self.unwrap($0) }.mapError(Self.scriptError))
             }
         }
     }
@@ -156,6 +156,19 @@ final class WebKitAgentPage: AgentPage {
         case .page: .page
         case .isolated: Self.isolatedWorld
         }
+    }
+
+    // Turns a WebKit script failure into the message the page script threw.
+    private static func scriptError(_ error: Error) -> Error {
+        let nsError = error as NSError
+        guard nsError.domain == WKError.errorDomain else { return error }
+        if let message = nsError.userInfo["WKJavaScriptExceptionMessage"] as? String, !message.isEmpty {
+            return AgentError(message)
+        }
+        if nsError.code == WKError.javaScriptResultTypeIsUnsupported.rawValue {
+            return AgentError("The script returned a value that cannot be sent back (use JSON-safe values).")
+        }
+        return AgentError(nsError.localizedDescription)
     }
 
     // Turns NSNull into nil.
