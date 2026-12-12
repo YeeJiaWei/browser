@@ -23,23 +23,26 @@ enum StdioRelay {
 
     // Returns the server info of a running server, starting Ora in the background when it does not answer.
     static func ensureServer() -> ServerInfo? {
-        if let info = ServerInfoFile.read(), isAnswering(info) { return info }
+        if let info = ServerInfoFile.read(), isTrusted(info) { return info }
         launchApp()
         let attempts = Int(startTimeout / 0.25)
         for _ in 0 ..< attempts {
             Thread.sleep(forTimeInterval: 0.25)
-            if let info = ServerInfoFile.read(), isAnswering(info) { return info }
+            if let info = ServerInfoFile.read(), isTrusted(info) { return info }
         }
         return nil
     }
 
-    // Tells whether the server in server.json answers (GET /mcp gives 405).
-    static func isAnswering(_ info: ServerInfo) -> Bool {
-        guard let url = URL(string: "http://127.0.0.1:\(info.port)/mcp") else { return false }
+    // Tells whether the server is this Ora and answers a request that carries no token (401 without one).
+    static func isTrusted(_ info: ServerInfo) -> Bool {
+        guard ServerIdentity.verify(info),
+              let url = URL(string: "http://127.0.0.1:\(info.port)/mcp")
+        else {
+            return false
+        }
         var request = URLRequest(url: url, timeoutInterval: 1)
         request.httpMethod = "GET"
-        request.setValue("Bearer \(info.token)", forHTTPHeaderField: "Authorization")
-        return StdioRelayClient.send(request, session: .shared)?.status == 405
+        return StdioRelayClient.send(request, session: .shared)?.status == 401
     }
 
     // Starts this Ora bundle in the background with open -g.
