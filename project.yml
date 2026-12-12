@@ -96,7 +96,6 @@ targets:
     entitlements:
       path: ora/Info/ora.entitlements
       properties:
-        com.apple.security.app-sandbox: true
         com.apple.security.assets.movies.read-only: true
         com.apple.security.assets.music.read-only: true
         com.apple.security.assets.pictures.read-only: true
