@@ -63,7 +63,9 @@ struct MCPBufferTests {
             == ["[error] Boom 1", "[exception] boom 2"])
         #expect(try BufferFilter.console(entries, pattern: "^boom", onlyErrors: false, limit: 100).count == 2)
         #expect(try BufferFilter.console(entries, pattern: nil, onlyErrors: false, limit: 1) == ["[warning] careful"])
-        #expect(throws: AgentError.self) { try BufferFilter.console(entries, pattern: "(", onlyErrors: false, limit: 10) }
+        #expect(throws: AgentError.self) {
+            try BufferFilter.console(entries, pattern: "(", onlyErrors: false, limit: 10)
+        }
     }
 
     @Test func networkFilterFormatsLines() {

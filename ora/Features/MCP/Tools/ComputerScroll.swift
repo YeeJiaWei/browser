@@ -2,7 +2,8 @@ import Foundation
 
 @MainActor
 enum ComputerScroll {
-    static let fallbackNote = "The native scroll did not move the page, so Ora scrolled it with a script (no wheel event)."
+    static let fallbackNote = "The native scroll did not move the page, "
+        + "so Ora scrolled it with a script (no wheel event)."
 
     // Action `scroll`: a wheel scroll at a point (default the viewport centre), 100 CSS px per tick.
     static func scroll(_ request: ComputerRequest) async throws -> [ToolContent] {
@@ -22,7 +23,8 @@ enum ComputerScroll {
         case "right": CGVector(dx: amount, dy: 0)
         default: throw AgentError("scroll_direction \"\(direction)\" must be up, down, left or right.")
         }
-        let text = String(format: "Scrolled by (%.0f, %.0f) at ", delta.dx, delta.dy) + "\(ComputerRequest.point(point))."
+        let text = String(format: "Scrolled by (%.0f, %.0f) at ", delta.dx, delta.dy)
+            + "\(ComputerRequest.point(point))."
         await request.showCursor(at: point)
         let before = try await scrollState(request.page, at: point)
         _ = try await InputProbe.arm(request.page)

@@ -42,7 +42,9 @@ enum ComputerCapture {
     // Snapshots a CSS area of the viewport and encodes it at a pixel size.
     private static func capture(_ page: AgentPage, area: CGRect, width: Int, height: Int) async throws -> ToolContent {
         let scale = page.pageScale
-        let rect = CGRect(x: area.minX * scale, y: area.minY * scale, width: area.width * scale, height: area.height * scale)
+        let rect = CGRect(
+            x: area.minX * scale, y: area.minY * scale, width: area.width * scale, height: area.height * scale
+        )
         let image: NSImage
         do {
             image = try await page.snapshot(rect: rect)

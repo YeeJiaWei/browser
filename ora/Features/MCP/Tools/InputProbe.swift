@@ -2,18 +2,24 @@ import Foundation
 
 @MainActor
 enum InputProbe {
-    // Clears the page's record of input events (installing the recorder once) and tells whether a text field has focus.
+    // Clears the page's record of input events and tells whether a text field has focus.
     static func arm(_ page: AgentPage) async throws -> Bool {
         let state = try await AgentScripts.run("input_probe", arguments: ["reset": true, "type": ""], on: page)
         return (state as? [String: Any])?["editable"] as? Bool ?? false
     }
 
     // Waits until the page received `count` events of a type; returns whether it did and the last isTrusted.
-    static func wait(_ page: AgentPage, type: String, count: Int = 1, timeout: TimeInterval = 1) async -> (seen: Bool, trusted: Bool?) {
+    static func wait(
+        _ page: AgentPage,
+        type: String,
+        count: Int = 1,
+        timeout: TimeInterval = 1
+    ) async -> (seen: Bool, trusted: Bool?) {
         let deadline = Date().addingTimeInterval(timeout)
         var trusted: Bool?
         while true {
-            let state = try? await AgentScripts.run("input_probe", arguments: ["type": type], on: page) as? [String: Any]
+            let value = try? await AgentScripts.run("input_probe", arguments: ["type": type], on: page)
+            let state = value as? [String: Any]
             let seen = (state?["count"] as? Int ?? 0) >= count
             trusted = state?["trusted"] as? Bool
             if seen { return (true, trusted) }

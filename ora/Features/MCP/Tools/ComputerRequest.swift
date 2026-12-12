@@ -33,6 +33,11 @@ struct ComputerRequest {
         return CGPoint(x: x, y: y)
     }
 
+    // Sends one native mouse event with the request's modifiers.
+    func mouse(_ phase: AgentMouseEvent.Phase, at point: CGPoint, clicks: Int = 0) throws {
+        try page.sendMouse(AgentMouseEvent(phase: phase, point: point, clickCount: clicks, modifiers: modifiers))
+    }
+
     // Shows the session's cursor over the tab when it is on screen: glides to a point, ripples on a click.
     func showCursor(at point: CGPoint?, click: Bool = false) async {
         let browser = context.windows.current()

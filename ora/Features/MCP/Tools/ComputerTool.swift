@@ -60,10 +60,10 @@ enum ComputerTool {
             return [.text("\(text) \(rightClickNote)")]
         }
         _ = try await InputProbe.arm(request.page)
-        try request.page.sendMouse(AgentMouseEvent(phase: .move, point: point, modifiers: request.modifiers))
+        try request.mouse(.move, at: point)
         for count in 1 ... times {
-            try request.page.sendMouse(AgentMouseEvent(phase: .down, point: point, clickCount: count, modifiers: request.modifiers))
-            try request.page.sendMouse(AgentMouseEvent(phase: .up, point: point, clickCount: count, modifiers: request.modifiers))
+            try request.mouse(.down, at: point, clicks: count)
+            try request.mouse(.up, at: point, clicks: count)
         }
         if await InputProbe.wait(request.page, type: "mouseup", count: times).seen {
             return [.text(text)]
@@ -78,7 +78,7 @@ enum ComputerTool {
         let text = "Hovered at \(ComputerRequest.point(point))."
         await request.showCursor(at: point)
         _ = try await InputProbe.arm(request.page)
-        try request.page.sendMouse(AgentMouseEvent(phase: .move, point: point, modifiers: request.modifiers))
+        try request.mouse(.move, at: point)
         if await InputProbe.wait(request.page, type: "mousemove").seen {
             return [.text(text)]
         }
@@ -96,12 +96,12 @@ enum ComputerTool {
         let modifiers = request.modifiers
         await request.showCursor(at: start)
         _ = try await InputProbe.arm(request.page)
-        try request.page.sendMouse(AgentMouseEvent(phase: .move, point: start, modifiers: modifiers))
-        try request.page.sendMouse(AgentMouseEvent(phase: .down, point: start, clickCount: 1, modifiers: modifiers))
-        try request.page.sendMouse(AgentMouseEvent(phase: .drag, point: middle, modifiers: modifiers))
+        try request.mouse(.move, at: start)
+        try request.mouse(.down, at: start, clicks: 1)
+        try request.mouse(.drag, at: middle)
         await request.showCursor(at: end)
-        try request.page.sendMouse(AgentMouseEvent(phase: .drag, point: end, modifiers: modifiers))
-        try request.page.sendMouse(AgentMouseEvent(phase: .up, point: end, clickCount: 1, modifiers: modifiers))
+        try request.mouse(.drag, at: end)
+        try request.mouse(.up, at: end, clicks: 1)
         var fallback: [String: Any] = ["kind": "drag", "x": start.x, "y": start.y, "x2": end.x, "y2": end.y]
         guard await InputProbe.wait(request.page, type: "mouseup").seen else {
             try await InputProbe.fallback(request.page, fallback, modifiers: modifiers)
@@ -119,7 +119,9 @@ enum ComputerTool {
 
     // Action `scroll_to`: scrolls a ref into view.
     private static func scrollTo(_ request: ComputerRequest) async throws -> [ToolContent] {
-        guard let reference = request.arguments.string("ref") else { throw AgentError("ref is required for scroll_to.") }
+        guard let reference = request.arguments.string("ref") else {
+            throw AgentError("ref is required for scroll_to.")
+        }
         let point = try await request.refPoint(reference)
         return [.text("Scrolled \(reference) into view; its centre is at \(ComputerRequest.point(point)).")]
     }
