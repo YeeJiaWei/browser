@@ -16,7 +16,8 @@ enum ToolRouter {
         "form_input": PageTools.formInput,
         "javascript": JavaScriptTool.javascript,
         "read_console": DebugTools.readConsole,
-        "read_network": DebugTools.readNetwork
+        "read_network": DebugTools.readNetwork,
+        "file_upload": FileUploadTool.fileUpload
     ]
 
     // Runs one tool for a session and returns an MCP CallToolResult.

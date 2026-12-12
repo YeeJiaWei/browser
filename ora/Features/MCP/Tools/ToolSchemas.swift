@@ -59,6 +59,16 @@ enum ToolSchemas {
                     "limit": ["type": "number", "description": "Max requests, newest kept (default 100)"]
                 ],
                 required: ["tab_id"]
+            ),
+            tool(
+                "file_upload",
+                "Set local files on a file input element by ref.",
+                [
+                    "tab_id": tabID,
+                    "ref": ["type": "string"],
+                    "paths": ["type": "array", "items": ["type": "string"], "description": "Absolute file paths"]
+                ],
+                required: ["tab_id", "ref", "paths"]
             )
         ]
     }
