@@ -70,7 +70,6 @@ class AppState: ObservableObject {
     @Published var isURLBarEditing: Bool = false
 }
 
-@main
 struct OraApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
