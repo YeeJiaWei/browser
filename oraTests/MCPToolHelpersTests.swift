@@ -29,6 +29,21 @@ struct MCPToolHelpersTests {
         #expect(arguments.bool("e") == nil)
     }
 
+    @Test func toolSchemasHaveUniqueNamesAndKnownRequiredProperties() {
+        let tools = ToolSchemas.all
+        let names = tools.compactMap { $0["name"] as? String }
+        #expect(names.count == 14)
+        #expect(Set(names).count == names.count)
+        for tool in tools {
+            let schema = tool["inputSchema"] as? [String: Any] ?? [:]
+            let properties = schema["properties"] as? [String: Any] ?? [:]
+            #expect(schema["type"] as? String == "object")
+            for required in schema["required"] as? [String] ?? [] {
+                #expect(properties[required] != nil, "\(names) requires \(required)")
+            }
+        }
+    }
+
     @Test @MainActor func tabLinesNameTheSpaceAndKeepQuotesInside() {
         let line = TabTools.tabLine(id: 4, owned: true, space: "Work", title: "Say \"hi\"", url: "https://a.test/")
         #expect(line == "tab_id=4 owned=true space=\"Work\" title=\"Say 'hi'\" url=https://a.test/")
