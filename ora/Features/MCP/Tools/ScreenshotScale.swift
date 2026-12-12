@@ -17,4 +17,19 @@ enum ScreenshotScale {
     static func outputSize(width: Double, height: Double, scale: Double, dpr: Double) -> (width: Int, height: Int) {
         (Int((width * scale * dpr).rounded()), Int((height * scale * dpr).rounded()))
     }
+
+    // Returns the region [x0, y0, x1, y1] as a rectangle clamped to the viewport, or throws when nothing is left.
+    static func zoomArea(region: [Double], viewportWidth: Double, viewportHeight: Double) throws -> CGRect {
+        guard region.count == 4, region.allSatisfy(\.isFinite) else {
+            throw AgentError("region must be four finite numbers [x0, y0, x1, y1].")
+        }
+        let x0 = min(max(min(region[0], region[2]), 0), viewportWidth)
+        let y0 = min(max(min(region[1], region[3]), 0), viewportHeight)
+        let x1 = min(max(max(region[0], region[2]), 0), viewportWidth)
+        let y1 = min(max(max(region[1], region[3]), 0), viewportHeight)
+        guard x1 > x0, y1 > y0 else {
+            throw AgentError("region must have a width and a height and lie inside the viewport.")
+        }
+        return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+    }
 }

@@ -62,8 +62,8 @@ enum WebKitInputEvents {
             scrollWheelEvent2Source: nil,
             units: .pixel,
             wheelCount: 2,
-            wheel1: Int32(-delta.dy.rounded()),
-            wheel2: Int32(-delta.dx.rounded()),
+            wheel1: wheelPixels(-delta.dy),
+            wheel2: wheelPixels(-delta.dx),
             wheel3: 0
         ) else {
             throw AgentError("Ora could not build the scroll event.")
@@ -77,6 +77,11 @@ enum WebKitInputEvents {
         )
         guard let nsEvent = NSEvent(cgEvent: cgEvent) else { throw AgentError("Ora could not build the scroll event.") }
         webView.scrollWheel(with: nsEvent)
+    }
+
+    // Converts a scroll distance to whole wheel pixels, limited to a sane range (0 for NaN).
+    static func wheelPixels(_ value: Double) -> Int32 {
+        value.isNaN ? 0 : Int32(min(max(value.rounded(), -100_000), 100_000))
     }
 
     // Sends a native key down or key up straight to the web view.

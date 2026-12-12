@@ -17,19 +17,20 @@ struct ToolArguments {
         }
     }
 
-    // Returns a number argument, accepting numeric strings.
+    // Returns a finite number argument, accepting numeric strings.
     func number(_ key: String) -> Double? {
-        switch values[key] {
+        let value: Double? = switch values[key] {
         case let value as NSNumber: value.doubleValue
         case let value as String: Double(value.trimmingCharacters(in: .whitespaces))
         default: nil
         }
+        return value?.isFinite == true ? value : nil
     }
 
     // Returns a numeric array argument of an exact length.
     func numbers(_ key: String, count: Int) -> [Double]? {
         guard let items = values[key] as? [Any] else { return nil }
-        let list = items.compactMap { ($0 as? NSNumber)?.doubleValue }
+        let list = items.compactMap { ($0 as? NSNumber)?.doubleValue }.filter(\.isFinite)
         return list.count == count ? list : nil
     }
 

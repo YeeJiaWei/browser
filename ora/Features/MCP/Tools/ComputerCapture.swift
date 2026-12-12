@@ -26,16 +26,16 @@ enum ComputerCapture {
         guard let region = request.arguments.numbers("region", count: 4) else {
             throw AgentError("region [x0, y0, x1, y1] is required for zoom.")
         }
-        let (x0, y0) = (min(region[0], region[2]), min(region[1], region[3]))
-        let (x1, y1) = (max(region[0], region[2]), max(region[1], region[3]))
-        let (width, height) = (x1 - x0, y1 - y0)
-        guard width > 0, height > 0 else { throw AgentError("region must have a width and a height.") }
         let viewport = try await PageViewport.read(request.page)
-        let scale = ScreenshotScale.zoom(width: width, height: height, dpr: viewport.dpr)
-        let size = ScreenshotScale.outputSize(width: width, height: height, scale: scale, dpr: viewport.dpr)
-        let area = CGRect(x: x0, y: y0, width: width, height: height)
+        let area = try ScreenshotScale.zoomArea(
+            region: region, viewportWidth: viewport.width, viewportHeight: viewport.height
+        )
+        let scale = ScreenshotScale.zoom(width: area.width, height: area.height, dpr: viewport.dpr)
+        let size = ScreenshotScale.outputSize(
+            width: area.width, height: area.height, scale: scale, dpr: viewport.dpr
+        )
         let image = try await capture(request.page, area: area, width: size.width, height: size.height)
-        let corners = [x0, y0, x1, y1].map(ComputerRequest.number).joined(separator: ", ")
+        let corners = [area.minX, area.minY, area.maxX, area.maxY].map(ComputerRequest.number).joined(separator: ", ")
         return [.text("Zoom \(size.width)x\(size.height) px of region [\(corners)] (CSS px of the viewport)."), image]
     }
 
