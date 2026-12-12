@@ -8,6 +8,21 @@ enum HTTPRequestParser {
 
     // Parses one HTTP/1.1 request from the start of the buffer.
     static func parse(_ buffer: Data, maxBodyBytes: Int = maxBodyBytes) -> HTTPParseResult {
+        switch parseHead(buffer, maxBodyBytes: maxBodyBytes) {
+        case .incomplete:
+            return .incomplete
+        case let .failure(status, reason):
+            return .failure(status: status, reason: reason)
+        case let .head(head, bodyStart, bodyLength):
+            guard buffer.endIndex - bodyStart >= bodyLength else { return .incomplete }
+            let body = buffer.subdata(in: bodyStart ..< bodyStart + bodyLength)
+            let request = HTTPRequest(method: head.method, target: head.target, headers: head.headers, body: body)
+            return .request(request, consumed: bodyStart + bodyLength - buffer.startIndex)
+        }
+    }
+
+    // Parses the request line and headers once they are complete, before any body byte is needed.
+    static func parseHead(_ buffer: Data, maxBodyBytes: Int = maxBodyBytes) -> HTTPHeadResult {
         guard let endRange = buffer.range(of: headerEnd) else {
             if buffer.count > maxHeaderBytes {
                 return .failure(status: 431, reason: "Request headers are too large.")
@@ -51,17 +66,12 @@ enum HTTPRequestParser {
         guard bodyLength <= maxBodyBytes else {
             return .failure(status: 413, reason: "Request body is larger than 64 MB.")
         }
-        let bodyStart = endRange.upperBound
-        guard buffer.endIndex - bodyStart >= bodyLength else {
-            return .incomplete
-        }
-        let body = buffer.subdata(in: bodyStart ..< bodyStart + bodyLength)
-        let request = HTTPRequest(
+        let head = HTTPRequest(
             method: String(requestLine[0]).uppercased(),
             target: String(requestLine[1]),
             headers: headers,
-            body: body
+            body: Data()
         )
-        return .request(request, consumed: bodyStart + bodyLength - buffer.startIndex)
+        return .head(head, bodyStart: endRange.upperBound, bodyLength: bodyLength)
     }
 }
