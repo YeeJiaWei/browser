@@ -11,6 +11,7 @@ final class MCPService: ObservableObject {
     @Published private(set) var failure: String?
 
     private var server: MCPServer?
+    private var handler: MCPProtocolHandler?
 
     private var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
@@ -25,11 +26,15 @@ final class MCPService: ObservableObject {
         guard server == nil, !isRunningTests else { return }
         let handler = MCPProtocolHandler(
             version: appVersion,
-            callTool: { name, arguments, session in
-                await ToolRouter.call(name: name, arguments: arguments, session: session)
+            callTool: { [weak self] name, arguments, session in
+                let sessionName = self?.handler?.sessions[session]?.clientName ?? "agent"
+                return await ToolRouter.call(
+                    name: name, arguments: arguments, session: session, sessionName: sessionName
+                )
             },
             endSession: { session in AgentTabRegistry.shared.endSession(session) }
         )
+        self.handler = handler
         let server = MCPServer { request in await handler.handle(request) }
         self.server = server
         let token = ServerInfoFile.loadOrCreateToken()

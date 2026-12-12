@@ -22,8 +22,15 @@ enum ToolRouter {
     ]
 
     // Runs one tool for a session and returns an MCP CallToolResult.
-    static func call(name: String, arguments: [String: Any], session: String) async -> [String: Any] {
-        let context = ToolContext(session: session, arguments: ToolArguments(values: arguments))
+    static func call(
+        name: String,
+        arguments: [String: Any],
+        session: String,
+        sessionName: String
+    ) async -> [String: Any] {
+        let context = ToolContext(
+            session: session, sessionName: sessionName, arguments: ToolArguments(values: arguments)
+        )
         do {
             guard let handler = handlers[name] else { throw AgentError("Unknown tool \(name).") }
             let content = try await handler(context)
