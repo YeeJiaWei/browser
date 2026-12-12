@@ -4,6 +4,7 @@ import Network
 final class MCPServer: @unchecked Sendable {
     static let defaultPort: UInt16 = 47810
     static let extraPorts: UInt16 = 20
+    static let maxConnections = 32
 
     private let queue = DispatchQueue(label: "com.orabrowser.ora.mcp-server")
     private let handler: MCPConnection.Handler
@@ -62,8 +63,17 @@ final class MCPServer: @unchecked Sendable {
         }
     }
 
+    // Tells whether one more connection fits under the limit.
+    static func canAccept(openConnections: Int) -> Bool {
+        openConnections < maxConnections
+    }
+
     // Keeps a new connection alive until it closes.
     private func accept(_ connection: NWConnection, requestGuard: MCPRequestGuard) {
+        guard Self.canAccept(openConnections: connections.count) else {
+            connection.cancel()
+            return
+        }
         let mcpConnection = MCPConnection(
             connection: connection,
             queue: queue,

@@ -9,7 +9,7 @@ enum DebugTools {
             AgentBuffers.shared.consoleEntries(id),
             pattern: context.arguments.string("pattern"),
             onlyErrors: context.arguments.bool("only_errors") ?? false,
-            limit: limit(context)
+            limit: try limit(context)
         )
         if context.arguments.bool("clear") == true {
             AgentBuffers.shared.clearConsole(id)
@@ -23,7 +23,7 @@ enum DebugTools {
         let lines = BufferFilter.network(
             AgentBuffers.shared.networkEntries(id),
             urlPattern: context.arguments.string("url_pattern"),
-            limit: limit(context)
+            limit: try limit(context)
         )
         if context.arguments.bool("clear") == true {
             AgentBuffers.shared.clearNetwork(id)
@@ -40,7 +40,7 @@ enum DebugTools {
     }
 
     // Reads the limit argument (default 100, 1 to 500).
-    private static func limit(_ context: ToolContext) -> Int {
-        Int(min(max(context.arguments.number("limit") ?? 100, 1), 500))
+    private static func limit(_ context: ToolContext) throws -> Int {
+        Int(min(max(try context.arguments.optionalNumber("limit") ?? 100, 1), 500))
     }
 }

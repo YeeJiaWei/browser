@@ -8,21 +8,20 @@
     enum AgentRenderCheck {
         // Logs whether a tab's page answers scripts and paints, to prove background tabs render.
         static func log(tabID: Int, page: AgentPage, isActiveTab: Bool) async {
-            let title = (try? await page.evaluate("document.title", in: .page)) as? String ?? "<no answer>"
             do {
                 let image = try await page.snapshot(rect: nil)
                 let colors = distinctColors(in: image)
                 logger.info(
                     """
                     render check tab=\(tabID, privacy: .public) active=\(isActiveTab, privacy: .public) \
-                    title=\(title, privacy: .public) snapshot=\(Int(image.size.width), privacy: .public)x\
-                    \(Int(image.size.height), privacy: .public) colors=\(colors, privacy: .public)
+                    snapshot=\(Int(image.size.width), privacy: .public)x\(Int(image.size.height), privacy: .public) \
+                    colors=\(colors, privacy: .public)
                     """
                 )
             } catch {
                 logger.error(
                     """
-                    render check tab=\(tabID, privacy: .public) title=\(title, privacy: .public) \
+                    render check tab=\(tabID, privacy: .public) \
                     snapshot failed: \(error.localizedDescription, privacy: .public)
                     """
                 )

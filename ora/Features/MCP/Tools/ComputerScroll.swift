@@ -14,7 +14,7 @@ enum ComputerScroll {
             let viewport = try await PageViewport.read(request.page)
             point = CGPoint(x: viewport.width / 2, y: viewport.height / 2)
         }
-        let amount = min(max(request.arguments.number("scroll_amount") ?? 3, 0), 50) * 100
+        let amount = min(max(try request.arguments.optionalNumber("scroll_amount") ?? 3, 0), 50) * 100
         let direction = request.arguments.string("scroll_direction") ?? "down"
         let delta: CGVector = switch direction {
         case "up": CGVector(dx: 0, dy: -amount)

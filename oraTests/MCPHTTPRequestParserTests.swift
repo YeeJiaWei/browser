@@ -94,4 +94,34 @@ struct MCPHTTPRequestParserTests {
         #expect(text.contains("Connection: close\r\n"))
         #expect(text.hasSuffix("\r\n\r\n{\"a\":1}"))
     }
+
+    @Test func headIsCompleteBeforeAnyBodyByteArrives() {
+        let raw = "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:47810\r\nContent-Length: 1000000\r\n\r\n"
+        guard case let .head(head, bodyStart, bodyLength) = HTTPRequestParser.parseHead(bytes(raw)) else {
+            Issue.record("expected a head")
+            return
+        }
+        #expect(head.header("host") == "127.0.0.1:47810")
+        #expect(bodyStart == raw.utf8.count)
+        #expect(bodyLength == 1_000_000)
+        #expect(HTTPRequestParser.parse(bytes(raw)) == .incomplete)
+        #expect(HTTPRequestParser.parseHead(bytes("POST /mcp HTTP/1.1\r\nHost: x")) == .incomplete)
+    }
+
+    @Test func aHeadWithoutATokenIsRefusedBeforeItsBodyArrives() {
+        let raw = "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1:47810\r\nContent-Length: 1000000\r\n\r\n"
+        guard case let .head(head, _, _) = HTTPRequestParser.parseHead(bytes(raw)) else {
+            Issue.record("expected a head")
+            return
+        }
+        let requestGuard = MCPRequestGuard(token: String(repeating: "ab", count: 32), port: 47810)
+        #expect(requestGuard.rejection(for: head)?.status == 401)
+    }
+
+    @Test func serverRefusesTheConnectionOverTheLimit() {
+        #expect(MCPServer.canAccept(openConnections: MCPServer.maxConnections - 1))
+        #expect(!MCPServer.canAccept(openConnections: MCPServer.maxConnections))
+        #expect(MCPServer.maxConnections == 32)
+        #expect(MCPConnection.headerTimeout == 10 && MCPConnection.bodyTimeout == 120)
+    }
 }

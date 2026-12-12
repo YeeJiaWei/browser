@@ -62,8 +62,8 @@ enum WebKitInputEvents {
             scrollWheelEvent2Source: nil,
             units: .pixel,
             wheelCount: 2,
-            wheel1: Int32(-delta.dy.rounded()),
-            wheel2: Int32(-delta.dx.rounded()),
+            wheel1: wheelPixels(-delta.dy),
+            wheel2: wheelPixels(-delta.dx),
             wheel3: 0
         ) else {
             throw AgentError("Ora could not build the scroll event.")
@@ -77,6 +77,11 @@ enum WebKitInputEvents {
         )
         guard let nsEvent = NSEvent(cgEvent: cgEvent) else { throw AgentError("Ora could not build the scroll event.") }
         webView.scrollWheel(with: nsEvent)
+    }
+
+    // Converts a scroll distance to whole wheel pixels, limited to a sane range (0 for NaN).
+    static func wheelPixels(_ value: Double) -> Int32 {
+        value.isNaN ? 0 : Int32(min(max(value.rounded(), -100_000), 100_000))
     }
 
     // Sends a native key down or key up straight to the web view.
@@ -108,15 +113,10 @@ enum WebKitInputEvents {
         webView.insertText(text)
     }
 
-    // Runs an editing command (selectAll, copy, cut, paste, undo, redo) on the web view's focused frame.
+    // Runs the select-all editing command on the web view's focused frame.
     static func editingCommand(_ name: String, on webView: WKWebView) {
-        switch name {
-        case "undo": webView.undoManager?.undo()
-        case "redo": webView.undoManager?.redo()
-        default:
-            let selector = NSSelectorFromString("\(name):")
-            if webView.responds(to: selector) { webView.perform(selector, with: nil) }
-        }
+        guard name == "selectAll" else { return }
+        webView.selectAll(nil)
     }
 
     // Returns the window of a web view, which native events need.

@@ -128,7 +128,7 @@ enum ComputerTool {
 
     // Action `wait`: waits up to 10 seconds.
     private static func wait(_ request: ComputerRequest) async throws -> [ToolContent] {
-        let seconds = min(max(request.arguments.number("duration") ?? 1, 0), 10)
+        let seconds = min(max(try request.arguments.optionalNumber("duration") ?? 1, 0), 10)
         try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
         return [.text("Waited \(ComputerRequest.number(seconds)) s.")]
     }

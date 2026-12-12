@@ -23,10 +23,19 @@ struct MCPComputerTests {
         #expect(shiftTab.modifiers == .shift && shiftTab.keyCode == 9)
         #expect(try KeyPress.parse("shift+a").key == "A")
         #expect(try KeyPress.parse("7").code == "Digit7")
-        #expect(try KeyPress.parse("ctrl+shift+z").command == "redo")
+        #expect(try KeyPress.parse("ctrl+shift+z").command == nil)
+        #expect(try KeyPress.parse("cmd+z").command == nil)
         #expect(try KeyPress.parse("ctrl++").key == "+")
         #expect(try KeyPress.parse("+").key == "+")
         #expect(throws: AgentError.self) { try KeyPress.parse("hyper+a") }
+    }
+
+    @Test func refusesTheClipboardShortcuts() throws {
+        for combo in ["cmd+c", "cmd+x", "cmd+v", "ctrl+v", "cmd+shift+v", "CMD+C"] {
+            #expect(throws: AgentError.self) { try KeyPress.parse(combo) }
+        }
+        #expect(throws: AgentError(KeyPress.clipboardRefusal)) { try KeyPress.parse("cmd+v") }
+        #expect(try KeyPress.parse("c").text == "c")
     }
 
     @Test func modifiersParseIntoFlags() throws {

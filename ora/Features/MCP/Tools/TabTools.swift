@@ -36,8 +36,7 @@ enum TabTools {
         let container = try context.arguments.string("space").map { try SpaceTools.resolve($0, in: containers) }
             ?? browser.tabManager.activeContainer ?? containers.first
         guard let container else { throw AgentError("Ora has no Space to open the tab in.") }
-        let urlText = URLNormalizer.normalize(context.arguments.string("url") ?? "")
-        guard let url = URL(string: urlText) else { throw AgentError("\(urlText) is not a valid URL.") }
+        let url = try URLNormalizer.allowedURL(context.arguments.string("url") ?? "")
 
         let tab = makeBackgroundTab(url: url, in: container, browser: browser)
         let id = context.registry.id(for: tab)
@@ -52,7 +51,7 @@ enum TabTools {
             browser.tabManager.activateTab(tab)
         }
         let outcome = await page.waitForLoad(waiter, timeout: AgentTabRegistry.loadTimeout)
-        let finalURL = outcome.url?.absoluteString ?? urlText
+        let finalURL = outcome.url?.absoluteString ?? url.absoluteString
         var text = "Created " + tabLine(id: id, owned: true, space: container.name, title: outcome.title, url: finalURL)
         if outcome.timedOut {
             text += "\nThe page is still loading after \(Int(AgentTabRegistry.loadTimeout)) s."

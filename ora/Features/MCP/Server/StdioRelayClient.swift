@@ -45,14 +45,16 @@ final class StdioRelayClient {
     // Waits for the requests still in flight, then ends the session.
     func finish() {
         pending.wait()
+        let current = stateLock.withLock { info }
         guard let sessionID = stateLock.withLock({ sessionID }),
-              let url = URL(string: "http://127.0.0.1:\(stateLock.withLock { info.port })/mcp")
+              ServerIdentity.verify(current),
+              let url = URL(string: "http://127.0.0.1:\(current.port)/mcp")
         else {
             return
         }
         var request = URLRequest(url: url, timeoutInterval: 5)
         request.httpMethod = "DELETE"
-        request.setValue("Bearer \(stateLock.withLock { info.token })", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(current.token)", forHTTPHeaderField: "Authorization")
         request.setValue(sessionID, forHTTPHeaderField: MCPProtocolHandler.sessionHeader)
         _ = Self.send(request, session: session)
     }
@@ -118,9 +120,10 @@ final class StdioRelayClient {
         post(body, sessionID: sessionID, info: stateLock.withLock { info })
     }
 
-    // Posts a body to /mcp of a given server.
+    // Posts a body to /mcp of a given server, only after the server proves to be this Ora.
     private func post(_ body: Data, sessionID: String?, info: ServerInfo) -> Reply? {
-        guard let url = URL(string: "http://127.0.0.1:\(info.port)/mcp") else { return nil }
+        guard ServerIdentity.verify(info),
+              let url = URL(string: "http://127.0.0.1:\(info.port)/mcp") else { return nil }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.httpBody = body

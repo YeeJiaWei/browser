@@ -2,6 +2,7 @@ import Foundation
 
 @MainActor
 enum ComputerKeyboard {
+    static let maxKeyPresses = 100
     static let noFieldNote = "No text field has focus, so the text went nowhere. Click a field first."
 
     // Action `type`: inserts text into the focused element, as the keyboard's text input does.
@@ -29,7 +30,11 @@ enum ComputerKeyboard {
         guard !presses.isEmpty else {
             throw AgentError("text must name the keys to press, e.g. \"Enter\" or \"cmd+a\".")
         }
-        let repeatCount = Int(min(max(request.arguments.number("repeat") ?? 1, 1), 100))
+        let repeatCount = Int(min(max(try request.arguments.optionalNumber("repeat") ?? 1, 1), 100))
+        guard presses.count * repeatCount <= maxKeyPresses else {
+            let total = presses.count * repeatCount
+            throw AgentError("One key call allows at most \(maxKeyPresses) key presses (keys x repeat); this call has \(total).")
+        }
         var text = "Pressed \(combos)\(repeatCount > 1 ? " x\(repeatCount)" : "")."
         await request.showCursor(at: nil)
         _ = try await InputProbe.arm(request.page)
