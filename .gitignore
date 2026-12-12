@@ -98,3 +98,7 @@ codesign*
 # !build/dsa_pub.pem
 
 Vendor/CEF
+# Fork working folders
+.build/
+.claude/worktrees/
+.work/
