@@ -54,6 +54,7 @@ enum ComputerTool {
             "kind": "click", "x": point.x, "y": point.y, "count": times,
             "button": request.action == "right_click" ? 2 : 0
         ]
+        await request.showCursor(at: point, click: true)
         if request.action == "right_click" {
             try await InputProbe.fallback(request.page, fallback, modifiers: request.modifiers)
             return [.text("\(text) \(rightClickNote)")]
@@ -75,6 +76,7 @@ enum ComputerTool {
     private static func hover(_ request: ComputerRequest) async throws -> [ToolContent] {
         let point = try await request.target()
         let text = "Hovered at \(ComputerRequest.point(point))."
+        await request.showCursor(at: point)
         _ = try await InputProbe.arm(request.page)
         try request.page.sendMouse(AgentMouseEvent(phase: .move, point: point, modifiers: request.modifiers))
         if await InputProbe.wait(request.page, type: "mousemove").seen {
@@ -92,10 +94,12 @@ enum ComputerTool {
         let middle = CGPoint(x: (start.x + end.x) / 2, y: (start.y + end.y) / 2)
         let text = "Dragged from \(ComputerRequest.point(start)) to \(ComputerRequest.point(end))."
         let modifiers = request.modifiers
+        await request.showCursor(at: start)
         _ = try await InputProbe.arm(request.page)
         try request.page.sendMouse(AgentMouseEvent(phase: .move, point: start, modifiers: modifiers))
         try request.page.sendMouse(AgentMouseEvent(phase: .down, point: start, clickCount: 1, modifiers: modifiers))
         try request.page.sendMouse(AgentMouseEvent(phase: .drag, point: middle, modifiers: modifiers))
+        await request.showCursor(at: end)
         try request.page.sendMouse(AgentMouseEvent(phase: .drag, point: end, modifiers: modifiers))
         try request.page.sendMouse(AgentMouseEvent(phase: .up, point: end, clickCount: 1, modifiers: modifiers))
         var fallback: [String: Any] = ["kind": "drag", "x": start.x, "y": start.y, "x2": end.x, "y2": end.y]

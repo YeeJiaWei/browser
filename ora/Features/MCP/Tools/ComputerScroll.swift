@@ -23,6 +23,7 @@ enum ComputerScroll {
         default: throw AgentError("scroll_direction \"\(direction)\" must be up, down, left or right.")
         }
         let text = String(format: "Scrolled by (%.0f, %.0f) at ", delta.dx, delta.dy) + "\(ComputerRequest.point(point))."
+        await request.showCursor(at: point)
         let before = try await scrollState(request.page, at: point)
         _ = try await InputProbe.arm(request.page)
         try request.page.sendScroll(at: point, delta: delta, modifiers: request.modifiers)

@@ -8,6 +8,7 @@ enum ComputerKeyboard {
     static func type(_ request: ComputerRequest) async throws -> [ToolContent] {
         guard let value = request.arguments.string("text") else { throw AgentError("text is required for type.") }
         let text = "Typed \(value.count) characters."
+        await request.showCursor(at: nil)
         let hasField = try await InputProbe.arm(request.page)
         request.page.insertText(value)
         guard !value.isEmpty else { return [.text(text)] }
@@ -30,6 +31,7 @@ enum ComputerKeyboard {
         }
         let repeatCount = Int(min(max(request.arguments.number("repeat") ?? 1, 1), 100))
         var text = "Pressed \(combos)\(repeatCount > 1 ? " x\(repeatCount)" : "")."
+        await request.showCursor(at: nil)
         _ = try await InputProbe.arm(request.page)
         for _ in 0 ..< repeatCount {
             for press in presses {

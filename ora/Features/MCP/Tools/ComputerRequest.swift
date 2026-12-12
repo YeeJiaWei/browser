@@ -33,6 +33,16 @@ struct ComputerRequest {
         return CGPoint(x: x, y: y)
     }
 
+    // Shows the session's cursor over the tab when it is on screen: glides to a point, ripples on a click.
+    func showCursor(at point: CGPoint?, click: Bool = false) async {
+        let browser = context.windows.current()
+        let isOnScreen = browser?.tabManager.activeTab?.id == tab.id
+            && browser?.window.occlusionState.contains(.visible) == true
+        await AgentCursor.shared.act(
+            tabID: tabID, page: page, at: point, label: context.sessionName, isOnScreen: isOnScreen, click: click
+        )
+    }
+
     // Formats a number as Rust's default float display does (no ".0" on whole numbers).
     static func number(_ value: Double) -> String {
         value.rounded() == value && abs(value) < 1e15 ? String(Int(value)) : String(value)

@@ -37,6 +37,7 @@ final class AgentTabRegistry {
     func forget(_ id: Int) {
         ownerByID[id] = nil
         AgentBuffers.shared.removeTab(id)
+        AgentCursor.shared.remove(id)
         if let uuid = uuidByID[id] {
             pages.removeValue(forKey: uuid)?.detach()
         }
