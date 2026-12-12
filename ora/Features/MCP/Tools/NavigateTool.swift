@@ -24,8 +24,7 @@ enum NavigateTool {
             }
             outcome = await page.perform(step, timeout: timeout)
         } else {
-            let urlText = URLNormalizer.normalize(target)
-            guard let url = URL(string: urlText) else { throw AgentError("\(urlText) is not a valid URL.") }
+            let url = try URLNormalizer.allowedURL(target)
             outcome = await page.load(url, timeout: timeout)
         }
 
