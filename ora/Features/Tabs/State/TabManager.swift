@@ -40,6 +40,8 @@ private struct ClosedTabSnapshot {
 class TabManager: ObservableObject {
     @Published var activeContainer: TabContainer?
     @Published var activeTab: Tab?
+    /// MCP session tabs: kept attached to the window and never suspended.
+    @Published var agentTabs: [Tab] = []
     let modelContainer: ModelContainer
     let modelContext: ModelContext
     let mediaController: MediaController
@@ -67,7 +69,9 @@ class TabManager: ObservableObject {
             (candidates + [activeTab]).map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
         )
-        return ids.compactMap { tabsByID[$0] }
+        let warm = ids.compactMap { tabsByID[$0] }
+        let agentOnly = agentTabs.filter { tab in tab.browserPage != nil && !ids.contains(tab.id) }
+        return (warm + agentOnly).sorted { $0.id.uuidString < $1.id.uuidString }
     }
 
     /// Note: Could be made injectable via init parameter if preferred
@@ -511,7 +515,9 @@ class TabManager: ObservableObject {
         let allContainers = fetchContainers()
         for container in allContainers {
             for tab in container.tabs {
-                if !tab.isAlive, tab.isWebViewReady, tab.id != activeTab?.id, !tab.isPlayingMedia, tab.type == .normal {
+                if !tab.isAlive, tab.isWebViewReady, tab.id != activeTab?.id, !tab.isPlayingMedia, tab.type == .normal,
+                   !agentTabs.contains(tab)
+                {
                     tab.destroyWebView()
                 }
             }
@@ -529,7 +535,8 @@ class TabManager: ObservableObject {
                    lastAccessed < cutoffDate,
                    tab.id != activeTab?.id,
                    !tab.isPlayingMedia,
-                   tab.type == .normal
+                   tab.type == .normal,
+                   !agentTabs.contains(tab)
                 {
                     closeTab(tab: tab, shouldTrackForRestore: false)
                 }
