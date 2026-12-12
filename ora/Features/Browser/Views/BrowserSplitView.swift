@@ -84,6 +84,7 @@ struct BrowserSplitView: View {
             } else {
                 BrowserContentContainer {
                     HomeView()
+                        .background(AgentTabStack())
                 }
             }
         }

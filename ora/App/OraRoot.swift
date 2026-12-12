@@ -78,6 +78,12 @@ struct OraRoot: View {
     var body: some View {
         BrowserView()
             .background(WindowReader(window: $window))
+            .background(AgentWindowRegistration(
+                tabManager: tabManager,
+                historyManager: historyManager,
+                downloadManager: downloadManager,
+                isPrivate: privacyMode.isPrivate
+            ))
             .background(
                 WindowAccessor(
                     isFullscreen: Binding(

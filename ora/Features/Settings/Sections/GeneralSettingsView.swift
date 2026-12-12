@@ -81,6 +81,8 @@ struct GeneralSettingsView: View {
                 Toggle("Auto Picture-in-Picture on tab switch", isOn: $settings.autoPiPEnabled)
             }
 
+            MCPSettingsCard()
+
             SettingsCard(header: "Updates") {
                 Toggle("Auto-check for updates", isOn: $settings.autoUpdateEnabled)
 
