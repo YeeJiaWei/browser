@@ -32,7 +32,42 @@ enum ToolSchemas {
                 ["tab_id": tabID, "url": ["type": "string", "description": "URL, or back, forward, reload"]],
                 required: ["tab_id", "url"]
             )
-        ] + pageTools + debugTools
+        ] + pageTools + debugTools + [computerTool]
+    }
+
+    private static var computerTool: [String: Any] {
+        let pair: [String: Any] = ["type": "array", "items": ["type": "number"], "minItems": 2, "maxItems": 2]
+        let actions = [
+            "left_click", "right_click", "double_click", "triple_click", "hover", "left_click_drag",
+            "type", "key", "scroll", "scroll_to", "screenshot", "zoom", "wait"
+        ]
+        return tool(
+            "computer",
+            "Mouse, keyboard and screenshots on a tab. Coordinates are CSS pixels of the viewport, as in the screenshot. "
+                + "Input goes to the tab in the background; the user's tab, window and mouse pointer do not change.",
+            [
+                "tab_id": tabID,
+                "action": ["type": "string", "enum": actions],
+                "coordinate": pair.merging(["description": "[x, y]"]) { $1 },
+                "start_coordinate": pair.merging(["description": "[x, y] where a drag starts"]) { $1 },
+                "ref": ["type": "string", "description": "Element ref (ref_N) from read_page or find, instead of a coordinate"],
+                "text": [
+                    "type": "string",
+                    "description": "Text to type, or keys for key (space-separated, e.g. \"cmd+a Backspace\")"
+                ],
+                "modifiers": ["type": "string", "description": "Modifier keys for clicks, e.g. \"shift\" or \"cmd+shift\""],
+                "scroll_direction": ["type": "string", "enum": ["up", "down", "left", "right"]],
+                "scroll_amount": ["type": "number", "description": "Scroll ticks (default 3)"],
+                "duration": ["type": "number", "description": "Seconds to wait (max 10)"],
+                "region": [
+                    "type": "array", "items": ["type": "number"], "minItems": 4, "maxItems": 4,
+                    "description": "[x0, y0, x1, y1] for zoom"
+                ],
+                "repeat": ["type": "number", "description": "Times to repeat key (default 1)"],
+                "scale": ["type": "number", "description": "Screenshot scale 0.1-1 (default 1)"]
+            ],
+            required: ["tab_id", "action"]
+        )
     }
 
     private static var debugTools: [[String: Any]] {

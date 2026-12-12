@@ -26,6 +26,13 @@ struct ToolArguments {
         }
     }
 
+    // Returns a numeric array argument of an exact length.
+    func numbers(_ key: String, count: Int) -> [Double]? {
+        guard let items = values[key] as? [Any] else { return nil }
+        let list = items.compactMap { ($0 as? NSNumber)?.doubleValue }
+        return list.count == count ? list : nil
+    }
+
     // Returns the required tab_id argument.
     func tabID() throws -> Int {
         guard let number = number("tab_id"), number >= 1, number.rounded() == number, number < Double(Int.max) else {
