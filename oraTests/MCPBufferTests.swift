@@ -86,3 +86,57 @@ struct MCPBufferTests {
         #expect(BufferFilter.network([], urlPattern: "x", limit: 10).isEmpty)
     }
 }
+
+struct MCPBufferLimitTests {
+    private let longText = String(repeating: "a", count: 50000)
+
+    @Test func consoleBufferCutsLongTextAndDropsUnknownLevels() {
+        var buffer = ConsoleBuffer()
+        buffer.apply(["type": "console", "level": "log", "text": longText])
+        buffer.apply(["type": "console", "level": "bogus", "text": "x"])
+        buffer.apply(["type": "console", "text": "no level"])
+        #expect(buffer.entries.count == 1)
+        #expect(buffer.entries[0].text.count == BufferLimits.maxFieldCharacters)
+    }
+
+    @Test func consoleBufferStaysUnderTheByteBudget() {
+        var buffer = ConsoleBuffer()
+        let text = String(repeating: "é", count: BufferLimits.maxFieldCharacters)
+        for index in 0 ..< 400 {
+            buffer.apply(["type": "console", "level": "log", "text": "\(index)" + text])
+        }
+        #expect(buffer.byteCount <= BufferLimits.maxBytes)
+        #expect(buffer.entries.count < 400)
+        #expect(buffer.entries.last?.text.hasPrefix("399") == true)
+    }
+
+    @Test func networkBufferCutsUrlAndErrorAndStaysUnderTheByteBudget() {
+        var buffer = NetworkBuffer()
+        buffer.apply(["type": "request", "id": "r1", "method": "GET", "url": longText, "kind": "Fetch"])
+        buffer.apply(["type": "failed", "id": "r1", "error": longText])
+        #expect(buffer.entries[0].url.count == BufferLimits.maxFieldCharacters)
+        #expect(buffer.entries[0].failure?.count == BufferLimits.maxFieldCharacters)
+        for index in 0 ..< 450 {
+            buffer.apply(["type": "request", "id": "r\(index + 2)", "method": "GET", "url": longText + "é"])
+        }
+        #expect(buffer.byteCount <= BufferLimits.maxBytes)
+        #expect(buffer.entries.count < 450)
+        #expect(buffer.entries.last?.requestID == "r451")
+    }
+
+    @Test func dropCountKeepsTheNewestEntry() {
+        #expect(BufferLimits.dropCount(costs: [BufferLimits.maxBytes * 2], maxEntries: 500) == 0)
+        #expect(BufferLimits.dropCount(costs: [1, 1, 1], maxEntries: 2) == 1)
+    }
+
+    @MainActor
+    @Test func agentBuffersDropUnknownTypes() {
+        let buffers = AgentBuffers()
+        buffers.record(["type": "bogus", "level": "log", "text": "x"], tabID: 1)
+        buffers.record(["level": "log", "text": "x"], tabID: 1)
+        buffers.record(["type": "console", "level": "log", "text": "ok"], tabID: 1)
+        buffers.record(["type": "request", "id": "r", "url": "u"], tabID: 1)
+        #expect(buffers.consoleEntries(1).count == 1)
+        #expect(buffers.networkEntries(1).count == 1)
+    }
+}
