@@ -141,6 +141,41 @@ final class WebKitAgentPage: AgentPage {
         messageHandlers.append((name, contentWorld))
     }
 
+    var pageScale: CGFloat {
+        WebKitInputEvents.pageScale(webView)
+    }
+
+    var overlayHost: NSView {
+        webView
+    }
+
+    // Sends a native mouse event at a CSS point of the viewport.
+    func sendMouse(_ event: AgentMouseEvent) throws {
+        try WebKitInputEvents.mouse(event, to: webView)
+    }
+
+    // Sends a native scroll-wheel event at a CSS point of the viewport, in CSS pixels.
+    func sendScroll(at point: CGPoint, delta: CGVector, modifiers: KeyModifiers) throws {
+        let scale = pageScale
+        let scaled = CGVector(dx: delta.dx * scale, dy: delta.dy * scale)
+        try WebKitInputEvents.scroll(at: point, delta: scaled, modifiers: modifiers, to: webView)
+    }
+
+    // Sends a native key down or key up.
+    func sendKey(_ press: KeyPress, isDown: Bool) throws {
+        try WebKitInputEvents.key(press, isDown: isDown, to: webView)
+    }
+
+    // Inserts text into the focused element.
+    func insertText(_ text: String) {
+        WebKitInputEvents.insertText(text, to: webView)
+    }
+
+    // Runs an editing command such as selectAll or paste.
+    func performEditingCommand(_ name: String) {
+        WebKitInputEvents.editingCommand(name, on: webView)
+    }
+
     // Removes the message handlers the agent added, which the page's teardown does not know about.
     func detach() {
         let controller = webView.configuration.userContentController

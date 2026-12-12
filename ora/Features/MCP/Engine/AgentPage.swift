@@ -36,6 +36,27 @@ protocol AgentPage: AnyObject {
     // Adds a handler for messages sent with window.webkit.messageHandlers[name].postMessage.
     func addMessageHandler(name: String, in world: AgentScriptWorld, handler: @escaping (Any) -> Void)
 
+    // Returns how many view points one CSS pixel of the page takes.
+    var pageScale: CGFloat { get }
+
+    // Returns the view that agent overlays (the cursor) are added to, above the page.
+    var overlayHost: NSView { get }
+
+    // Sends a native mouse event at a CSS point of the viewport.
+    func sendMouse(_ event: AgentMouseEvent) throws
+
+    // Sends a native scroll-wheel event at a CSS point of the viewport, in CSS pixels.
+    func sendScroll(at point: CGPoint, delta: CGVector, modifiers: KeyModifiers) throws
+
+    // Sends a native key down or key up.
+    func sendKey(_ press: KeyPress, isDown: Bool) throws
+
+    // Inserts text into the focused element.
+    func insertText(_ text: String)
+
+    // Runs an editing command such as selectAll or paste.
+    func performEditingCommand(_ name: String)
+
     // Removes what the agent added to the page.
     func detach()
 }
