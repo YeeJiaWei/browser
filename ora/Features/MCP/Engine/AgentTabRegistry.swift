@@ -36,6 +36,7 @@ final class AgentTabRegistry {
     // Drops a tab's owner and the agent's page wrapper.
     func forget(_ id: Int) {
         ownerByID[id] = nil
+        AgentBuffers.shared.removeTab(id)
         if let uuid = uuidByID[id] {
             pages.removeValue(forKey: uuid)?.detach()
         }
@@ -105,6 +106,7 @@ final class AgentTabRegistry {
         pages[tab.id]?.detach()
         let page = WebKitAgentPage(browserPage: browserPage)
         pages[tab.id] = page
+        AgentPageHooks.install(on: page, pageKey: browserPage, tabID: id(for: tab))
         return page
     }
 

@@ -32,7 +32,35 @@ enum ToolSchemas {
                 ["tab_id": tabID, "url": ["type": "string", "description": "URL, or back, forward, reload"]],
                 required: ["tab_id", "url"]
             )
-        ] + pageTools
+        ] + pageTools + debugTools
+    }
+
+    private static var debugTools: [[String: Any]] {
+        [
+            tool(
+                "read_console",
+                "Read the tab's console messages and exceptions (last 500).",
+                [
+                    "tab_id": tabID,
+                    "pattern": ["type": "string", "description": "Regex the message must match"],
+                    "only_errors": ["type": "boolean"],
+                    "clear": ["type": "boolean", "description": "Clear the buffer after reading"],
+                    "limit": ["type": "number", "description": "Max messages, newest kept (default 100)"]
+                ],
+                required: ["tab_id"]
+            ),
+            tool(
+                "read_network",
+                "Read the tab's network requests (last 500): method, status, type, url, failure.",
+                [
+                    "tab_id": tabID,
+                    "url_pattern": ["type": "string", "description": "Text the URL must contain"],
+                    "clear": ["type": "boolean", "description": "Clear the buffer after reading"],
+                    "limit": ["type": "number", "description": "Max requests, newest kept (default 100)"]
+                ],
+                required: ["tab_id"]
+            )
+        ]
     }
 
     private static var pageTools: [[String: Any]] {

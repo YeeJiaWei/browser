@@ -14,7 +14,9 @@ enum ToolRouter {
         "find": PageTools.find,
         "get_page_text": PageTools.getPageText,
         "form_input": PageTools.formInput,
-        "javascript": JavaScriptTool.javascript
+        "javascript": JavaScriptTool.javascript,
+        "read_console": DebugTools.readConsole,
+        "read_network": DebugTools.readNetwork
     ]
 
     // Runs one tool for a session and returns an MCP CallToolResult.
