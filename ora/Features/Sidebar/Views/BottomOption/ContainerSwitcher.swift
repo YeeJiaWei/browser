@@ -87,6 +87,13 @@ struct ContainerSwitcher: View {
                     .environmentObject(tabManager)
                 }
             }
+            Button("Import Sessions…") {
+                ImportSessionsPresenter.present(
+                    dialogManager: dialogManager,
+                    containers: containers,
+                    preselected: container
+                )
+            }
             Button("Delete Container") {
                 dialogManager.confirm(
                     title: "Delete \"\(container.name)\"?",

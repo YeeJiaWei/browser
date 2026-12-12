@@ -99,6 +99,10 @@ struct ImportDataButton: View {
             Button("Chrome") {
                 // importChrome()
             }
+            Divider()
+            Button("Sessions…") {
+                NotificationCenter.default.post(name: .importSessions, object: NSApp.keyWindow)
+            }
         }
     }
 }

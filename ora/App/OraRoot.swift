@@ -179,6 +179,17 @@ struct OraRoot: View {
                         }
                     }
                 }
+                NotificationCenter.default.addObserver(forName: .importSessions, object: nil, queue: .main) { note in
+                    Task { @MainActor in
+                        guard note.object as? NSWindow === window ?? NSApp.keyWindow else { return }
+                        let containers = (try? tabContext.fetch(FetchDescriptor<TabContainer>())) ?? []
+                        ImportSessionsPresenter.present(
+                            dialogManager: dialogManager,
+                            containers: containers,
+                            preselected: tabManager.activeContainer
+                        )
+                    }
+                }
                 NotificationCenter.default.addObserver(forName: .closeActiveTab, object: nil, queue: .main) { note in
                     Task { @MainActor in
                         guard note.object as? NSWindow === window ?? NSApp.keyWindow else { return }
