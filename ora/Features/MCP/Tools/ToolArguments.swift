@@ -27,6 +27,13 @@ struct ToolArguments {
         return value?.isFinite == true ? value : nil
     }
 
+    // Returns a finite number argument, nil when absent, and throws when it is present but not a finite number.
+    func optionalNumber(_ key: String) throws -> Double? {
+        guard values[key] != nil, !(values[key] is NSNull) else { return nil }
+        guard let value = number(key) else { throw AgentError("\(key) must be a finite number.") }
+        return value
+    }
+
     // Returns a numeric array argument of an exact length.
     func numbers(_ key: String, count: Int) -> [Double]? {
         guard let items = values[key] as? [Any] else { return nil }

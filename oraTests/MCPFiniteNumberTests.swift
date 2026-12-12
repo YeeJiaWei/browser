@@ -13,6 +13,15 @@ struct MCPFiniteNumberTests {
         #expect(arguments.number("g") == 2.5)
     }
 
+    @Test func optionalNumberThrowsOnlyForABadPresentValue() throws {
+        let arguments = ToolArguments(values: ["a": "nan", "b": "inf", "c": 3, "d": "x"])
+        #expect(throws: AgentError.self) { try arguments.optionalNumber("a") }
+        #expect(throws: AgentError.self) { try arguments.optionalNumber("b") }
+        #expect(throws: AgentError.self) { try arguments.optionalNumber("d") }
+        #expect(try arguments.optionalNumber("c") == 3)
+        #expect(try arguments.optionalNumber("missing") == nil)
+    }
+
     @Test func numbersRejectsAListWithANonFiniteItem() {
         #expect(ToolArguments(values: ["r": [1, 2, Double.nan, 4]]).numbers("r", count: 4) == nil)
         #expect(ToolArguments(values: ["r": [1, 2, 3, 4]]).numbers("r", count: 4) == [1, 2, 3, 4])
