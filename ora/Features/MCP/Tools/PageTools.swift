@@ -30,14 +30,29 @@ enum PageTools {
         return [.text(AgentScripts.text(value, empty: "The page has no visible elements."))]
     }
 
-    // Tool `find`: elements that match all query words.
+    // Tool `find`: elements that match all query words, or that a model picks from a description.
     static func find(_ context: ToolContext) async throws -> [ToolContent] {
         guard let query = context.arguments.string("query"), !query.trimmingCharacters(in: .whitespaces).isEmpty else {
             throw AgentError("query is required.")
         }
+        let modeName = context.arguments.string("mode") ?? "auto"
+        guard let mode = FindMode(rawValue: modeName) else {
+            throw AgentError("mode must be auto, text or model.")
+        }
         let page = try await ownedPage(context).page
-        let value = try await AgentScripts.run("find", arguments: ["query": query, "limit": 20], on: page)
-        return [.text(AgentScripts.text(value, empty: "No element matches \"\(query)\"."))]
+        let text = try await FindResolver.resolve(
+            query: query, mode: mode,
+            textSearch: {
+                let value = try await AgentScripts.run("find", arguments: ["query": query, "limit": 20], on: page)
+                return AgentScripts.text(value, empty: "")
+            },
+            candidates: {
+                let value = try await AgentScripts.run("candidates", arguments: [:], on: page)
+                return try FindCandidate.decodeList(AgentScripts.text(value, empty: "[]"))
+            },
+            model: ClaudeFindModel.match
+        )
+        return [.text(text)]
     }
 
     // Tool `get_page_text`: the main text of the page.
