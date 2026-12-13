@@ -87,8 +87,6 @@ struct TabItem: View {
     let isSelected: Bool
     let isDragging: Bool
     let onTap: () -> Void
-    let onPinToggle: () -> Void
-    let onFavoriteToggle: () -> Void
     let onClose: () -> Void
     let onDuplicate: () -> Void
     let onMoveToContainer: (TabContainer) -> Void
@@ -201,29 +199,13 @@ struct TabItem: View {
 
     @ViewBuilder
     private var actionButton: some View {
-        if isHovering, tab.type == .pinned, !tab.isWebViewReady {
-            ActionButton(icon: "pin.slash", color: textColor, action: onPinToggle).help("Unpin Tab")
-        } else if isHovering {
+        if isHovering {
             ActionButton(icon: "xmark", color: textColor, action: onClose).help("Close Tab")
         }
     }
 
     @ViewBuilder
     private var contextMenuItems: some View {
-        Button(action: onPinToggle) {
-            Label(
-                tab.type == .pinned ? "Unpin Tab" : "Pin Tab",
-                systemImage: tab.type == .pinned ? "pin.slash" : "pin"
-            )
-        }
-
-        Button(action: onFavoriteToggle) {
-            Label(
-                tab.type == .fav ? "Remove from Favorites" : "Add to Favorites",
-                systemImage: tab.type == .fav ? "star.slash" : "star"
-            )
-        }
-
         Button(action: onDuplicate) {
             Label("Duplicate Tab", systemImage: "doc.on.doc")
         }

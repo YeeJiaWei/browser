@@ -21,19 +21,7 @@ struct ContainerView: View {
             if toolbarManager.isToolbarHidden {
                 SidebarURLDisplay()
             }
-            if !privacyMode.isPrivate {
-                FavTabsGrid(
-                    tabs: favoriteTabs,
-                    draggedItem: $draggedItem,
-                    onDrag: dragTab,
-                    selectedContainerId: selectedContainer,
-                    onSelect: selectTab,
-                    onFavoriteToggle: toggleFavorite,
-                    onClose: removeTab,
-                    onDuplicate: duplicateTab,
-                    onMoveToContainer: moveTab
-                )
-            } else {
+            if privacyMode.isPrivate {
                 VStack(alignment: .center, spacing: 8) {
                     Text("Private Browsing")
                         .font(.title2)
@@ -58,28 +46,11 @@ struct ContainerView: View {
             GeometryReader { scrollArea in
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
-                        if !privacyMode.isPrivate {
-                            PinnedTabsList(
-                                tabs: pinnedTabs,
-                                draggedItem: $draggedItem,
-                                onDrag: dragTab,
-                                onSelect: selectTab,
-                                onPinToggle: togglePin,
-                                onFavoriteToggle: toggleFavorite,
-                                onClose: removeTab,
-                                onDuplicate: duplicateTab,
-                                onMoveToContainer: moveTab,
-                                containers: containers
-                            )
-                            Divider()
-                        }
                         NormalTabsList(
                             tabs: normalTabs,
                             draggedItem: $draggedItem,
                             onDrag: dragTab,
                             onSelect: selectTab,
-                            onPinToggle: togglePin,
-                            onFavoriteToggle: toggleFavorite,
                             onClose: removeTab,
                             onDuplicate: duplicateTab,
                             onMoveToContainer: moveTab,
@@ -94,18 +65,6 @@ struct ContainerView: View {
         .modifier(OraWindowDragGesture())
     }
 
-    private var favoriteTabs: [Tab] {
-        return container.tabs
-            .sorted(by: { $0.order > $1.order })
-            .filter { $0.type == .fav }
-    }
-
-    private var pinnedTabs: [Tab] {
-        return container.tabs
-            .sorted(by: { $0.order > $1.order })
-            .filter { $0.type == .pinned }
-    }
-
     private var normalTabs: [Tab] {
         return container.tabs
             .sorted(by: { $0.order > $1.order })
@@ -118,14 +77,6 @@ struct ContainerView: View {
 
     private func removeTab(_ tab: Tab) {
         tabManager.closeTab(tab: tab)
-    }
-
-    private func togglePin(_ tab: Tab) {
-        tabManager.togglePinTab(tab)
-    }
-
-    private func toggleFavorite(_ tab: Tab) {
-        tabManager.toggleFavTab(tab)
     }
 
     private func selectTab(_ tab: Tab) {
