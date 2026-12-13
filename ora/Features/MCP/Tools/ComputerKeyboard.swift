@@ -9,7 +9,7 @@ enum ComputerKeyboard {
     static func type(_ request: ComputerRequest) async throws -> [ToolContent] {
         guard let value = request.arguments.string("text") else { throw AgentError("text is required for type.") }
         let text = "Typed \(value.count) characters."
-        await request.showCursor(at: nil)
+        await request.showCursorInPlace()
         let hasField = try await InputProbe.arm(request.page)
         request.page.insertText(value)
         guard !value.isEmpty else { return [.text(text)] }
@@ -36,7 +36,7 @@ enum ComputerKeyboard {
             throw AgentError("One key call allows at most \(maxKeyPresses) key presses (keys x repeat); this call has \(total).")
         }
         var text = "Pressed \(combos)\(repeatCount > 1 ? " x\(repeatCount)" : "")."
-        await request.showCursor(at: nil)
+        await request.showCursorInPlace()
         _ = try await InputProbe.arm(request.page)
         for _ in 0 ..< repeatCount {
             for press in presses {

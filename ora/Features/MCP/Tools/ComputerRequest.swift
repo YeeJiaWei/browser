@@ -26,6 +26,11 @@ struct ComputerRequest {
 
     // Scrolls a ref into view and returns the centre of its box.
     func refPoint(_ reference: String) async throws -> CGPoint {
+        try await Self.refPoint(reference, on: page)
+    }
+
+    // Scrolls a ref of a page into view and returns the centre of its box.
+    static func refPoint(_ reference: String, on page: AgentPage) async throws -> CGPoint {
         let value = try await AgentScripts.run("ref_point", arguments: ["ref": reference], on: page) as? [String: Any]
         guard let x = (value?["x"] as? NSNumber)?.doubleValue, let y = (value?["y"] as? NSNumber)?.doubleValue else {
             throw AgentError("The element has no position.")
@@ -40,12 +45,45 @@ struct ComputerRequest {
 
     // Shows the session's cursor over the tab when it is on screen: glides to a point, ripples on a click.
     func showCursor(at point: CGPoint?, click: Bool = false) async {
+        await Self.showCursor(context: context, tabID: tabID, tab: tab, page: page, at: point, click: click)
+    }
+
+    // Shows the cursor where it is; with no position yet, at the focused element or the viewport centre.
+    func showCursorInPlace() async {
+        guard AgentCursorState.shared.position(of: tabID) == nil else {
+            await showCursor(at: nil)
+            return
+        }
+        await showCursor(at: await focusedElementCentre())
+    }
+
+    // Shows a session tab's cursor when the tab is on screen: glides to a point, ripples on a click.
+    static func showCursor(
+        context: ToolContext, tabID: Int, tab: Tab, page: AgentPage, at point: CGPoint?, click: Bool = false
+    ) async {
         let browser = context.windows.current()
-        let isOnScreen = browser?.tabManager.activeTab?.id == tab.id
-            && browser?.window.occlusionState.contains(.visible) == true
+        AgentCursor.shared.track(tabID: tabID, tab: tab, browser: browser)
         await AgentCursor.shared.act(
-            tabID: tabID, page: page, at: point, label: context.sessionName, isOnScreen: isOnScreen, click: click
+            tabID: tabID, page: page, at: point, label: context.sessionName,
+            isOnScreen: AgentCursor.isOnScreen(tab, in: browser), click: click
         )
+    }
+
+    // Returns the centre of the focused element, else of the viewport.
+    private func focusedElementCentre() async -> CGPoint? {
+        let script = """
+        (() => {
+          const el = document.activeElement;
+          const r = el && el !== document.body && el !== document.documentElement ? el.getBoundingClientRect() : null;
+          if (r && r.width > 0 && r.height > 0) return [r.left + r.width / 2, r.top + r.height / 2];
+          return [innerWidth / 2, innerHeight / 2];
+        })()
+        """
+        guard let values = try? await page.evaluate(script, in: .isolated) as? [Any], values.count == 2,
+              let x = (values[0] as? NSNumber)?.doubleValue, let y = (values[1] as? NSNumber)?.doubleValue,
+              x.isFinite, y.isFinite
+        else { return nil }
+        return CGPoint(x: x, y: y)
     }
 
     // Formats a number as Rust's default float display does (no ".0" on whole numbers).

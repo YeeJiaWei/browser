@@ -52,8 +52,20 @@ enum PageTools {
     static func formInput(_ context: ToolContext) async throws -> [ToolContent] {
         guard let reference = context.arguments.string("ref") else { throw AgentError("ref is required.") }
         guard let value = context.arguments.values["value"] else { throw AgentError("value is required.") }
-        let page = try await ownedPage(context).page
+        let owned = try await ownedPage(context)
+        let page = owned.page
+        await showCursorOnRef(reference, owned: owned, context: context)
         let result = try await AgentScripts.run("form_input", arguments: ["ref": reference, "value": value], on: page)
         return [.text(AgentScripts.text(result, empty: "Done."))]
+    }
+
+    // Glides the session's cursor to the centre of a ref's element with a ripple; skips an element with no box.
+    static func showCursorOnRef(
+        _ reference: String, owned: (id: Int, tab: Tab, page: AgentPage), context: ToolContext
+    ) async {
+        guard let point = try? await ComputerRequest.refPoint(reference, on: owned.page) else { return }
+        await ComputerRequest.showCursor(
+            context: context, tabID: owned.id, tab: owned.tab, page: owned.page, at: point, click: true
+        )
     }
 }
