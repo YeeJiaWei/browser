@@ -11,6 +11,7 @@ struct ContainerView: View {
     @EnvironmentObject var privacyMode: PrivacyMode
     @EnvironmentObject var toastManager: ToastManager
 
+    @ObservedObject private var agentGroups = AgentTabGroupStore.shared
     @State private var draggedItem: UUID?
     /// Identifies the current drag, so a late end of a previous one (even of
     /// the same tab) does not cancel it.
@@ -46,6 +47,10 @@ struct ContainerView: View {
             GeometryReader { scrollArea in
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
+                        AgentTabGroupsSection(
+                            container: container, containers: containers, onSelect: selectTab,
+                            onClose: removeTab, onDuplicate: duplicateTab, onMoveToContainer: moveTab
+                        )
                         NormalTabsList(
                             tabs: normalTabs,
                             draggedItem: $draggedItem,
@@ -68,7 +73,7 @@ struct ContainerView: View {
     private var normalTabs: [Tab] {
         return container.tabs
             .sorted(by: { $0.order > $1.order })
-            .filter { $0.type == .normal }
+            .filter { $0.type == .normal && !agentGroups.groupedTabIDs(in: container).contains($0.id) }
     }
 
     private func addNewTab() {
