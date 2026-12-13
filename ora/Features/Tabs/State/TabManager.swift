@@ -42,6 +42,7 @@ class TabManager: ObservableObject {
     @Published var activeTab: Tab?
     /// MCP session tabs: kept attached to the window and never suspended.
     @Published var agentTabs: [Tab] = []
+    private var closingTabIDs: Set<UUID> = []
     let modelContainer: ModelContainer
     let modelContext: ModelContext
     let mediaController: MediaController
@@ -344,12 +345,15 @@ class TabManager: ObservableObject {
 
     func closeTab(tab: Tab, shouldTrackForRestore: Bool = true) {
         // If the closed tab was active, select another tab
+        closingTabIDs.insert(tab.id)
         if self.activeTab?.id == tab.id {
-            if let nextTab = tab.container.tabs
-                .filter({ $0.id != tab.id && $0.isWebViewReady })
-                .sorted(by: { $0.lastAccessedAt ?? Date.distantPast > $1.lastAccessedAt ?? Date.distantPast })
-                .first
-            {
+            let nextID = NextTabChoice.pick(
+                from: tab.container.tabs.map {
+                    .init(id: $0.id, isLoaded: $0.isWebViewReady, lastAccessedAt: $0.lastAccessedAt)
+                },
+                closing: closingTabIDs
+            )
+            if let nextTab = tab.container.tabs.first(where: { $0.id == nextID }) {
                 // The closing tab is about to be torn down: don't move its
                 // video into Picture in Picture, or PiP is left empty.
                 self.activateTab(nextTab, previousTabIsClosing: true)
@@ -380,8 +384,10 @@ class TabManager: ObservableObject {
         tab.stopMedia { [weak self] in
             DispatchQueue.main.async {
                 guard let self else { return }
+                let closedID = tab.id
                 self.modelContext.delete(tab)
-                self.mediaController.removeSession(for: tab.id)
+                self.closingTabIDs.remove(closedID)
+                self.mediaController.removeSession(for: closedID)
                 try? self.modelContext.save()
             }
         }
