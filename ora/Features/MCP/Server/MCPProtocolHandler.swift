@@ -9,6 +9,7 @@ final class MCPProtocolHandler {
     in the active Space, or in the Space you name), then use its tab_id with the other tools. \
     Call spaces_list to see the Spaces; each Space has its own cookies and logins. \
     For a mobile or tablet layout, call device on the tab (iphone, ipad, or a custom width and height). \
+    Use browser_batch to run several steps that need no decision between them, such as click, type, key, screenshot, in one call. \
     Never resize the Ora window.
     """
 

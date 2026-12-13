@@ -49,7 +49,7 @@ enum ToolSchemas {
                 ["tab_id": tabID].merging(deviceProperties) { $1 },
                 required: ["tab_id", "device"]
             )
-        ] + pageTools + debugTools + [computerTool]
+        ] + pageTools + debugTools + [computerTool, batchTool]
     }
 
     private static var computerTool: [String: Any] {
@@ -91,6 +91,35 @@ enum ToolSchemas {
                 "scale": ["type": "number", "description": "Screenshot scale 0.1-1 (default 1)"]
             ],
             required: ["tab_id", "action"]
+        )
+    }
+
+    private static var batchTool: [String: Any] {
+        tool(
+            BatchRequest.toolName,
+            "Run several tool calls in order in one request, for steps that need no decision between them, "
+                + "for example click, type, key, screenshot. Each action is {\"tool\", \"arguments\"}, exactly as one tool call "
+                + "would send it; 1 to \(BatchRequest.maxActions) actions, and a batch cannot contain a batch. "
+                + "The whole request is checked before anything runs. Each action's result is one block "
+                + "starting with [n] and the tool name. With stop_on_error true (default) the batch stops at the "
+                + "first failed action and lists the actions not run; with false it continues and fails only if "
+                + "every action failed. Only the last \(BatchOutcome.keptImages) images of the batch are returned; "
+                + "earlier ones are replaced by a text note. The batch stops after 180 seconds.",
+            [
+                "actions": [
+                    "type": "array", "minItems": 1, "maxItems": BatchRequest.maxActions,
+                    "items": [
+                        "type": "object",
+                        "properties": [
+                            "tool": ["type": "string", "description": "Name of the tool to run"],
+                            "arguments": ["type": "object", "description": "Arguments for that tool (default {})"]
+                        ],
+                        "required": ["tool"]
+                    ]
+                ],
+                "stop_on_error": ["type": "boolean", "description": "Stop at the first failed action (default true)"]
+            ],
+            required: ["actions"]
         )
     }
 
