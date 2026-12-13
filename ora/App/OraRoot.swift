@@ -185,6 +185,23 @@ struct OraRoot: View {
                         }
                     }
                 }
+                NotificationCenter.default.addObserver(forName: .newTab, object: nil, queue: .main) { note in
+                    Task { @MainActor in
+                        guard note.object as? NSWindow === window ?? NSApp.keyWindow else { return }
+                        if toolbarManager.isToolbarHidden {
+                            if tabManager.activeTab != nil { appState.showLauncher.toggle() }
+                            return
+                        }
+                        guard let container = tabManager.activeContainer else { return }
+                        appState.pendingNewTabEditing = true
+                        _ = tabManager.addTab(
+                            container: container,
+                            historyManager: historyManager,
+                            downloadManager: downloadManager,
+                            isPrivate: privacyMode.isPrivate
+                        )
+                    }
+                }
                 NotificationCenter.default.addObserver(forName: .importSessions, object: nil, queue: .main) { note in
                     Task { @MainActor in
                         guard note.object as? NSWindow === window ?? NSApp.keyWindow else { return }

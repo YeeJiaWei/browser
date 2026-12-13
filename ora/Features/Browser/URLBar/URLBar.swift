@@ -74,7 +74,7 @@ struct URLBar: View {
         guard !isEditing else { return }
         // Pre-fill input before animation so the text field isn't empty on appear
         if let tab = tabManager.activeTab {
-            launcherInput = tab.url.absoluteString
+            launcherInput = AddressFieldText.editingText(for: tab.url)
         }
         withAnimation(.easeOut(duration: 0.25)) {
             appState.isURLBarEditing = true
@@ -84,7 +84,7 @@ struct URLBar: View {
     private func setupInlineLauncher() {
         suppressInitialSearch = true
         if launcherInput.isEmpty, let tab = tabManager.activeTab {
-            launcherInput = tab.url.absoluteString
+            launcherInput = AddressFieldText.editingText(for: tab.url)
         }
         launcherViewModel.searchEngineService.setTheme(theme)
         launcherViewModel.configure(
@@ -130,6 +130,16 @@ struct URLBar: View {
             suppressInitialSearch = false
             launcherInput = ""
             launcherViewModel.reset()
+        }
+    }
+
+    // Starts editing with an empty field for a tab that was just opened.
+    private func beginEditingForNewTab() {
+        launcherInput = ""
+        if isEditing {
+            isLauncherFocused = true
+        } else {
+            startEditing()
         }
     }
 
@@ -262,7 +272,14 @@ struct URLBar: View {
                     .allowsHitTesting(false)
             )
             .onChange(of: tabManager.activeTab?.id) { _, _ in
-                if isEditing { dismissEditing() }
+                if appState.consumeNewTabEditingRequest() {
+                    beginEditingForNewTab()
+                } else if isEditing {
+                    dismissEditing()
+                }
+            }
+            .onAppear {
+                if appState.consumeNewTabEditingRequest() { beginEditingForNewTab() }
             }
             .onChange(of: appState.showLauncher) { _, newValue in
                 // Dismiss URL bar editing if the center launcher is opened
