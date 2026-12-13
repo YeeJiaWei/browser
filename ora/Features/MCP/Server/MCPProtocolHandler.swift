@@ -10,6 +10,7 @@ final class MCPProtocolHandler {
     Call spaces_list to see the Spaces; each Space has its own cookies and logins. \
     For a mobile or tablet layout, call device on the tab (iphone, ipad, or a custom width and height). \
     Use browser_batch to run several steps that need no decision between them, such as click, type, key, screenshot, in one call. \
+    Call find with a plain description such as "the sign in button"; if no words match, it asks a small model. \
     Never resize the Ora window.
     """
 

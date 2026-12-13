@@ -181,8 +181,18 @@ enum ToolSchemas {
             ),
             tool(
                 "find",
-                "Find up to 20 elements whose role, name, text, label, placeholder or href contain the query words.",
-                ["tab_id": tabID, "query": ["type": "string"]],
+                "Find up to 20 elements whose role, name, text, label, placeholder or href contain the query words. " +
+                    "If none match, a description match asks the haiku model, through the claude command-line tool, " +
+                    "which elements fit (up to 5, best first). It takes a few seconds and sends the page's element labels to the model.",
+                [
+                    "tab_id": tabID,
+                    "query": ["type": "string", "description": "Words to match, or a description such as \"the sign in button\""],
+                    "mode": [
+                        "type": "string", "enum": ["auto", "text", "model"],
+                        "description": "auto (default): word match first, description match if nothing matches. " +
+                            "text: word match only. model: description match only."
+                    ]
+                ],
                 required: ["tab_id", "query"]
             ),
             tool(
