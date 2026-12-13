@@ -133,30 +133,6 @@ class TabManager: ObservableObject {
         return false
     }
 
-    func togglePinTab(_ tab: Tab) {
-        if tab.type == .pinned {
-            tab.type = .normal
-            tab.savedURL = nil
-        } else {
-            tab.type = .pinned
-            tab.savedURL = tab.url
-        }
-
-        try? modelContext.save()
-    }
-
-    func toggleFavTab(_ tab: Tab) {
-        if tab.type == .fav {
-            tab.type = .normal
-            tab.savedURL = nil
-        } else {
-            tab.type = .fav
-            tab.savedURL = tab.url
-        }
-
-        try? modelContext.save()
-    }
-
     // MARK: - Container Public API's
 
     func moveTabToContainer(_ tab: Tab, toContainer: TabContainer) {
@@ -364,11 +340,6 @@ class TabManager: ObservableObject {
             return newTab
         }
         return nil
-    }
-
-    func switchSections(from: Tab, toTab: Tab) {
-        from.switchSections(from: from, to: toTab)
-        try? modelContext.save()
     }
 
     func closeTab(tab: Tab, shouldTrackForRestore: Bool = true) {

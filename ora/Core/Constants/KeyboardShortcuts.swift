@@ -47,12 +47,6 @@ enum KeyboardShortcuts {
             category: "Tabs",
             defaultChord: KeyChord(keyEquivalent: .leftArrow, modifiers: [.option, .command])
         )
-        static let pin = KeyboardShortcutDefinition(
-            id: "tabs.pin",
-            name: "Pin Tab",
-            category: "Tabs",
-            defaultChord: KeyChord(keyEquivalent: .init("d"), modifiers: [.command])
-        )
         static let tab1 = KeyboardShortcutDefinition(
             id: "tabs.tab1",
             name: "Tab 1",
@@ -312,7 +306,7 @@ enum KeyboardShortcuts {
     static let allShortcuts: [KeyboardShortcutDefinition] = [
         // Tabs
         Tabs.new, Tabs.close, Tabs.restore, Tabs.next, Tabs.previous,
-        Tabs.moveRight, Tabs.moveLeft, Tabs.pin,
+        Tabs.moveRight, Tabs.moveLeft,
         Tabs.tab1, Tabs.tab2, Tabs.tab3, Tabs.tab4, Tabs.tab5,
         Tabs.tab6, Tabs.tab7, Tabs.tab8, Tabs.tab9,
 
