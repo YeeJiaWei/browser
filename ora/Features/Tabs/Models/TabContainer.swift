@@ -29,38 +29,21 @@ class TabContainer: ObservableObject, Identifiable {
         self.lastAccessedAt = nowDate
     }
 
-    /// Moves a tab onto another one, in the other's section (favorites,
-    /// pinned or normal), like a list: dragged down it goes after the target,
-    /// dragged up before it, from another section in its place. Only that
-    /// section's tabs are renumbered, so the other sections never move.
+    /// Moves a tab onto another one, like a list: dragged down it goes after the target, dragged up before it.
     func moveTab(_ moved: Tab, onto target: Tab) {
         guard moved.id != target.id else { return }
-        // Taken before a change of section: a tab from another section is not
-        // in the list yet, so it takes the target's place.
-        let ids = displayedTabs(of: target.type).map(\.id)
-        if moved.type != target.type {
-            moved.switchSections(from: moved, to: target)
-        }
-        renumber(TabReordering.reordered(ids, moving: moved.id, onto: target.id))
+        renumber(TabReordering.reordered(displayedTabs().map(\.id), moving: moved.id, onto: target.id))
     }
 
-    /// Puts a tab right after another one, in the other's section (a
-    /// duplicated tab next to its original).
+    /// Puts a tab right after another one (a duplicated tab next to its original).
     func placeTab(_ tab: Tab, after target: Tab) {
         guard tab.id != target.id else { return }
-        let ids = displayedTabs(of: target.type).map(\.id)
-        if tab.type != target.type {
-            tab.switchSections(from: tab, to: target)
-        }
-        renumber(TabReordering.inserted(ids, inserting: tab.id, after: target.id))
+        renumber(TabReordering.inserted(displayedTabs().map(\.id), inserting: tab.id, after: target.id))
     }
 
-    /// A section's tabs in the order the sidebar shows them: same sort as the
-    /// sidebar lists, so tabs sharing an order are seen in the same places.
-    private func displayedTabs(of type: TabType) -> [Tab] {
-        tabs
-            .sorted { $0.order > $1.order }
-            .filter { $0.type == type }
+    /// The tabs in the order the sidebar shows them, so tabs sharing an order are seen in the same places.
+    private func displayedTabs() -> [Tab] {
+        tabs.sorted { $0.order > $1.order }
     }
 
     /// Gives the tabs, in display order, distinct orders (highest first).

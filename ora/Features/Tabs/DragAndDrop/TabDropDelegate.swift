@@ -12,8 +12,6 @@ struct TabDropDelegate: DropDelegate {
     let item: Tab  // to
     @Binding var draggedItem: UUID?
 
-    let targetSection: TabSection
-
     func dropEntered(info: DropInfo) {
         // The dragged tab is known right away: reading it back from the drag
         // item was asynchronous, so the list lagged and fast moves could be

@@ -95,6 +95,7 @@ class TabManager: ObservableObject {
         self.tabSearchingService = tabSearchingService
 
         self.modelContext.undoManager = UndoManager()
+        LegacyTabConversion.convertStoredTabs(in: modelContext)
         initializeActiveContainerAndTab()
 
         // Start automatic cleanup timer (every minute)
@@ -130,30 +131,6 @@ class TabManager: ObservableObject {
             return activeTab.id == tab.id
         }
         return false
-    }
-
-    func togglePinTab(_ tab: Tab) {
-        if tab.type == .pinned {
-            tab.type = .normal
-            tab.savedURL = nil
-        } else {
-            tab.type = .pinned
-            tab.savedURL = tab.url
-        }
-
-        try? modelContext.save()
-    }
-
-    func toggleFavTab(_ tab: Tab) {
-        if tab.type == .fav {
-            tab.type = .normal
-            tab.savedURL = nil
-        } else {
-            tab.type = .fav
-            tab.savedURL = tab.url
-        }
-
-        try? modelContext.save()
     }
 
     // MARK: - Container Public API's
@@ -365,11 +342,6 @@ class TabManager: ObservableObject {
         return nil
     }
 
-    func switchSections(from: Tab, toTab: Tab) {
-        from.switchSections(from: from, to: toTab)
-        try? modelContext.save()
-    }
-
     func closeTab(tab: Tab, shouldTrackForRestore: Bool = true) {
         // If the closed tab was active, select another tab
         if self.activeTab?.id == tab.id {
@@ -402,18 +374,13 @@ class TabManager: ObservableObject {
                     isPrivate: tab.isPrivate
                 )
         }
-        if shouldTrackForRestore, tab.type == .normal {
+        if shouldTrackForRestore {
             trackRecentlyClosedTab(tab)
         }
         tab.stopMedia { [weak self] in
             DispatchQueue.main.async {
                 guard let self else { return }
-                if tab.type == .normal {
-                    self.modelContext.delete(tab)
-                } else {
-                    tab.isWebViewReady = false
-                    tab.destroyWebView()
-                }
+                self.modelContext.delete(tab)
                 self.mediaController.removeSession(for: tab.id)
                 try? self.modelContext.save()
             }
@@ -515,7 +482,7 @@ class TabManager: ObservableObject {
         let allContainers = fetchContainers()
         for container in allContainers {
             for tab in container.tabs {
-                if !tab.isAlive, tab.isWebViewReady, tab.id != activeTab?.id, !tab.isPlayingMedia, tab.type == .normal,
+                if !tab.isAlive, tab.isWebViewReady, tab.id != activeTab?.id, !tab.isPlayingMedia,
                    !agentTabs.contains(tab)
                 {
                     tab.destroyWebView()
@@ -535,7 +502,6 @@ class TabManager: ObservableObject {
                    lastAccessed < cutoffDate,
                    tab.id != activeTab?.id,
                    !tab.isPlayingMedia,
-                   tab.type == .normal,
                    !agentTabs.contains(tab)
                 {
                     closeTab(tab: tab, shouldTrackForRestore: false)
@@ -558,8 +524,7 @@ class TabManager: ObservableObject {
                 if let lastAccessed = tab.lastAccessedAt,
                    lastAccessed < cutoffDate,
                    tab.id != activeTab?.id,
-                   !tab.isPlayingMedia,
-                   tab.type == .normal
+                   !tab.isPlayingMedia
                 {
                     closeTab(tab: tab)
                 }
@@ -598,22 +563,7 @@ class TabManager: ObservableObject {
     func selectTabAtIndex(_ index: Int) {
         guard let container = activeContainer else { return }
 
-        // Match the sidebar ordering: favorites, then pinned, then normal tabs
-        // All sorted by order in descending order
-        let favoriteTabs = container.tabs
-            .filter { $0.type == .fav }
-            .sorted(by: { $0.order > $1.order })
-
-        let pinnedTabs = container.tabs
-            .filter { $0.type == .pinned }
-            .sorted(by: { $0.order > $1.order })
-
-        let normalTabs = container.tabs
-            .filter { $0.type == .normal }
-            .sorted(by: { $0.order > $1.order })
-
-        // Combine all tabs in the same order as the sidebar
-        let allTabs = favoriteTabs + pinnedTabs + normalTabs
+        let allTabs = container.tabs.sorted(by: { $0.order > $1.order })
 
         // Handle special case: Command+9 selects the last tab
         let targetIndex = (index == 9) ? allTabs.count - 1 : index - 1

@@ -137,12 +137,6 @@ struct OraCommands: Commands {
 
             Divider()
 
-            Button("Pin Tab") {
-                NotificationCenter.default.post(name: .togglePinTab, object: NSApp.keyWindow)
-            }.keyboardShortcut(KeyboardShortcuts.Tabs.pin.keyboardShortcut)
-
-            Divider()
-
             Button("Next Tab") {
                 NotificationCenter.default.post(name: .nextTab, object: NSApp.keyWindow)
             }

@@ -3,6 +3,7 @@ import SwiftData
 import SwiftUI
 
 enum TabType: String, Codable {
+    // pinned and fav exist only to read data stored by older versions
     case pinned
     case fav
     case normal
@@ -133,16 +134,6 @@ class Tab: ObservableObject, Identifiable {
             }
     }
 
-    func switchSections(from: Tab, to: Tab) {
-        from.type = to.type
-        switch to.type {
-        case .pinned, .fav:
-            from.savedURL = from.url
-        case .normal:
-            from.savedURL = nil
-        }
-    }
-
     func updateHeaderColor() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             if let page = self?.browserPage {
@@ -232,8 +223,7 @@ class Tab: ObservableObject, Identifiable {
         self.syncBackgroundColorFromHex()
         // Load after a short delay to ensure layout
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
-            let url = if self.type != .normal { self.savedURL } else { self.url }
-            page.load(URLRequest(url: url ?? self.url))
+            page.load(URLRequest(url: self.url))
             self.isWebViewReady = true
         }
     }

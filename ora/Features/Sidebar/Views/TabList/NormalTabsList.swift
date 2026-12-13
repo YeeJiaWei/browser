@@ -6,8 +6,6 @@ struct NormalTabsList: View {
     @Binding var draggedItem: UUID?
     let onDrag: (UUID) -> NSItemProvider
     let onSelect: (Tab) -> Void
-    let onPinToggle: (Tab) -> Void
-    let onFavoriteToggle: (Tab) -> Void
     let onClose: (Tab) -> Void
     let onDuplicate: (Tab) -> Void
     let onMoveToContainer:
@@ -29,8 +27,6 @@ struct NormalTabsList: View {
                     isSelected: tabManager.isActive(tab),
                     isDragging: draggedItem == tab.id,
                     onTap: { onSelect(tab) },
-                    onPinToggle: { onPinToggle(tab) },
-                    onFavoriteToggle: { onFavoriteToggle(tab) },
                     onClose: { onClose(tab) },
                     onDuplicate: { onDuplicate(tab) },
                     onMoveToContainer: { onMoveToContainer(tab, $0) },
@@ -41,8 +37,7 @@ struct NormalTabsList: View {
                     of: [.text],
                     delegate: TabDropDelegate(
                         item: tab,
-                        draggedItem: $draggedItem,
-                        targetSection: .normal
+                        draggedItem: $draggedItem
                     )
                 )
                 .transition(.asymmetric(
@@ -52,15 +47,6 @@ struct NormalTabsList: View {
                 .animation(.spring(response: 0.3, dampingFraction: 0.8), value: shouldAnimate(tab))
             }
         }
-        .onDrop(
-            of: [.text],
-            delegate: SectionDropDelegate(
-                items: tabs,
-                draggedItem: $draggedItem,
-                targetSection: .normal,
-                tabManager: tabManager
-            )
-        )
         .onAppear {
             previousTabIds = tabs.map(\.id)
         }

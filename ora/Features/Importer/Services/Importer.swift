@@ -181,13 +181,11 @@ struct CleanTab {
 struct Result {
     var cleanSpaces: [CleanSpace]
     var cleanTabs: [CleanTab]
-    var favs: Set<String> = []
 }
 
 func inspectItems(_ root: Root) -> Result {
     var cleanSpaces: [CleanSpace] = []
     var cleanTabs: [CleanTab] = []
-    var topIds: [String] = []
 
     for container in root.sidebar.containers {
         if let spaces = container.spaces {
@@ -246,26 +244,9 @@ func inspectItems(_ root: Root) -> Result {
             }
             logger.debug("    Total: \(idCount) IDs, \(objectCount) objects")
         }
-
-        // Inspect topAppsContainerIDs
-        if let topApps = container.topAppsContainerIDs {
-            for topApp in topApps {
-                switch topApp {
-                case let .id(id):
-                    topIds.append(id)
-                case let .object(obj):
-                    logger.debug("TopApp Object: id=\(obj.id ?? "n/a")")
-                }
-            }
-        }
     }
-    var result = Result(
+    return Result(
         cleanSpaces: cleanSpaces,
         cleanTabs: cleanTabs
     )
-    for tid in topIds {
-        result.favs.insert(tid)
-    }
-
-    return result
 }

@@ -98,13 +98,8 @@ enum TabTools {
         return tab
     }
 
-    // Orders tabs as the sidebar does: favourites, pinned, then normal, each by order.
+    // Orders tabs as the sidebar does, by order.
     private static func sidebarOrder(_ tabs: [Tab]) -> [Tab] {
-        let rank: [TabType: Int] = [.fav: 0, .pinned: 1, .normal: 2]
-        return tabs.sorted { lhs, rhs in
-            let left = rank[lhs.type] ?? 3
-            let right = rank[rhs.type] ?? 3
-            return left == right ? lhs.order > rhs.order : left < right
-        }
+        tabs.sorted { $0.order > $1.order }
     }
 }
