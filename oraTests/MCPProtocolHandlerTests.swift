@@ -69,7 +69,7 @@ struct MCPProtocolHandlerTests {
         let list = await handler.handle(post(#"{"jsonrpc":"2.0","id":4,"method":"tools/list"}"#, session: session))
         let tools = (object(list)["result"] as? [String: Any])?["tools"] as? [[String: Any]] ?? []
         #expect(tools.map { $0["name"] as? String } == [
-            "spaces_list", "tabs_context", "tabs_create", "tabs_close", "navigate", "read_page", "find",
+            "spaces_list", "tabs_context", "tabs_create", "tabs_close", "navigate", "device", "read_page", "find",
             "get_page_text", "form_input", "javascript", "read_console", "read_network", "file_upload", "computer"
         ])
         let callBody = #"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"tabs_context","arguments":{}}}"#

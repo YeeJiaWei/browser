@@ -10,6 +10,7 @@ enum ToolRouter {
         "tabs_create": TabTools.tabsCreate,
         "tabs_close": TabTools.tabsClose,
         "navigate": NavigateTool.navigate,
+        "device": DeviceTool.device,
         "read_page": PageTools.readPage,
         "find": PageTools.find,
         "get_page_text": PageTools.getPageText,

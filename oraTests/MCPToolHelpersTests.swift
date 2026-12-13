@@ -32,7 +32,7 @@ struct MCPToolHelpersTests {
     @Test func toolSchemasHaveUniqueNamesAndKnownRequiredProperties() {
         let tools = ToolSchemas.all
         let names = tools.compactMap { $0["name"] as? String }
-        #expect(names.count == 14)
+        #expect(names.count == 15)
         #expect(Set(names).count == names.count)
         for tool in tools {
             let schema = tool["inputSchema"] as? [String: Any] ?? [:]

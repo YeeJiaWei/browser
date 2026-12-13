@@ -3,9 +3,12 @@ import Foundation
 @MainActor
 enum TabTools {
     // Formats one tab line for tabs_context and tabs_create.
-    static func tabLine(id: Int, owned: Bool, space: String, title: String, url: String, group: String? = nil) -> String {
+    static func tabLine(
+        id: Int, owned: Bool, space: String, title: String, url: String, group: String? = nil, device: String? = nil
+    ) -> String {
         let groupField = group.map { "group=\"\(SpaceTools.quoted($0))\" " } ?? ""
-        return "tab_id=\(id) owned=\(owned) space=\"\(SpaceTools.quoted(space))\" " + groupField
+        let deviceField = device.map { "device=\"\($0)\" " } ?? ""
+        return "tab_id=\(id) owned=\(owned) space=\"\(SpaceTools.quoted(space))\" " + groupField + deviceField
             + "title=\"\(SpaceTools.quoted(title))\" url=\(url)"
     }
 
@@ -21,7 +24,11 @@ enum TabTools {
                 let owned = context.registry.owns(id, session: context.session)
                 let url = (tab.browserPage?.currentURL ?? tab.url).absoluteString
                 let group = owned ? AgentTabGroupStore.shared.label(of: tab) : nil
-                let line = tabLine(id: id, owned: owned, space: container.name, title: tab.title, url: url, group: group)
+                let device = owned ? ResponsiveModeStore.shared.mode(for: tab.id)?.label : nil
+                let line = tabLine(
+                    id: id, owned: owned, space: container.name, title: tab.title, url: url,
+                    group: group, device: device
+                )
                 if owned { ownedLines.append(line) } else { otherLines.append(line) }
             }
         }
@@ -39,6 +46,7 @@ enum TabTools {
             ?? browser.tabManager.activeContainer ?? containers.first
         guard let container else { throw AgentError("Ora has no Space to open the tab in.") }
         let url = try URLNormalizer.allowedURL(context.arguments.string("url") ?? "")
+        let deviceRequest = try DeviceRequest.parse(context.arguments)
 
         let tab = makeBackgroundTab(url: url, in: container, browser: browser)
         let id = context.registry.id(for: tab)
@@ -64,6 +72,10 @@ enum TabTools {
         )
         if outcome.timedOut {
             text += "\nThe page is still loading after \(Int(AgentTabRegistry.loadTimeout)) s."
+        }
+        if let deviceRequest {
+            let device = try await DeviceTool.apply(deviceRequest, to: tab, id: id, registry: context.registry)
+            text += "\n" + device
         }
         return [.text(text)]
     }
