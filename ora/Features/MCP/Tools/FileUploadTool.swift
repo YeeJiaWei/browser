@@ -14,7 +14,9 @@ enum FileUploadTool {
         let paths = (context.arguments.values["paths"] as? [Any])?.compactMap { $0 as? String } ?? []
         guard !paths.isEmpty else { throw AgentError("paths must list at least one absolute file path.") }
         let files = try readFiles(paths)
-        let page = try await PageTools.ownedPage(context).page
+        let owned = try await PageTools.ownedPage(context)
+        let page = owned.page
+        await PageTools.showCursorOnRef(reference, owned: owned, context: context)
         let result = try await AgentScripts.run("file_upload", arguments: ["ref": reference, "files": files], on: page)
         return [.text(AgentScripts.text(result, empty: "Set \(paths.count) file(s) on \(reference)."))]
     }

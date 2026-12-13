@@ -123,6 +123,7 @@ enum ComputerTool {
             throw AgentError("ref is required for scroll_to.")
         }
         let point = try await request.refPoint(reference)
+        await request.showCursor(at: point)
         return [.text("Scrolled \(reference) into view; its centre is at \(ComputerRequest.point(point)).")]
     }
 

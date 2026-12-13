@@ -67,15 +67,15 @@ final class AgentCursorOverlay: NSView {
         pointer.add(animation, forKey: "glide")
     }
 
-    // Shows or hides the pointer with a short fade.
-    func setVisible(_ visible: Bool, duration: TimeInterval) {
+    // Fades the pointer to an opacity.
+    func setOpacity(_ opacity: Float, duration: TimeInterval) {
         let animation = CABasicAnimation(keyPath: "opacity")
         animation.fromValue = pointer.presentation()?.opacity ?? pointer.opacity
-        animation.toValue = visible ? 1 : 0
+        animation.toValue = opacity
         animation.duration = duration
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        pointer.opacity = visible ? 1 : 0
+        pointer.opacity = opacity
         CATransaction.commit()
         pointer.add(animation, forKey: "fade")
     }
