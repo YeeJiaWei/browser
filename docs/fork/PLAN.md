@@ -95,9 +95,9 @@ agent's habits carry over. The reference is `~/projects/mcp/chrome-mcp`: `PLAN.m
 | `read_console` | 2 | Page-world user script at document start wraps `console.*` and error events. |
 | `read_network` | 2 | `PerformanceObserver` plus `fetch`/XHR hooks. Same line format as chrome-mcp. |
 | `file_upload` | 2 | Read the file in Swift, build a `File` in JS, set `input.files` from a `DataTransfer`. |
+| `device` | 3 | Responsive mode (`ora/Features/ResponsiveMode/`): the web view gets a whole-point frame and a `pageZoom` whose CSS viewport is exactly the device size; the window is not resized. |
 
-Not in v1: `device` (WebKit cannot emulate a viewport without a window resize),
-`browsers_list`, `browser_launch`, `browser_select`.
+Not in v1: `browsers_list`, `browser_launch`, `browser_select`.
 
 - **Tab ids** are integers the server gives out (a counter mapped to the tab's UUID).
 - **Background tabs must render.** A `WKWebView` that is not in a window does not paint, so

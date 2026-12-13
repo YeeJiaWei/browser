@@ -58,6 +58,40 @@ struct ResponsiveWebViewTests {
         store.set(nil, tabID: tabID, page: page)
     }
 
+    @Test func agentClicksAndScreenshotsUseCSSPixelsOfTheDeviceViewport() async throws {
+        let store = ResponsiveModeStore.shared
+        let tabID = UUID()
+        let page = makePage()
+        let webView = page.engineWebView
+        let window = makeWindow(tabID: tabID, page: page)
+        defer { window.close() }
+        try await load(webView)
+        store.set(.preset(.iPhoneSE), tabID: tabID, page: page)
+        #expect(await store.waitUntilApplied(tabID: tabID, page: page))
+        try await reload(webView)
+        _ = try await evaluate(
+            "window.hits = []; addEventListener('mousedown', e => hits.push([e.clientX, e.clientY]))", in: webView
+        )
+
+        let agentPage = WebKitAgentPage(browserPage: page)
+        let viewport = try await PageViewport.read(agentPage)
+        #expect(viewport.width == 375)
+        #expect(viewport.height == 667)
+        try agentPage.sendMouse(AgentMouseEvent(phase: .down, point: CGPoint(x: 300, y: 600), clickCount: 1))
+        try agentPage.sendMouse(AgentMouseEvent(phase: .up, point: CGPoint(x: 300, y: 600), clickCount: 1))
+        let hits = try await evaluate("hits", in: webView) as? [[Double]] ?? []
+        let hit = try #require(hits.first)
+        #expect(abs(hit[0] - 300) <= 1)
+        #expect(abs(hit[1] - 600) <= 1)
+
+        let area = ViewportMapping.viewRect(CGRect(x: 0, y: 0, width: 375, height: 667), scale: agentPage.pageScale)
+        #expect(abs(area.width - webView.bounds.width) < 1)
+        #expect(abs(area.height - webView.bounds.height) < 1)
+        let image = try await agentPage.snapshot(rect: area)
+        #expect(abs(image.size.width - area.width) < 1)
+        store.set(nil, tabID: tabID, page: page)
+    }
+
     // Creates a private page with Ora's default configuration and no privacy rules that change the page.
     private func makePage() -> BrowserPage {
         let profile = BrowserEngine.shared.makeProfile(identifier: UUID(), isPrivate: true)

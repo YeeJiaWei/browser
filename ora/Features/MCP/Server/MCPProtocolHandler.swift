@@ -7,7 +7,9 @@ final class MCPProtocolHandler {
     nonisolated static let instructions = """
     Controls the Ora browser on this Mac. Call tabs_create to open a tab (it opens in the background \
     in the active Space, or in the Space you name), then use its tab_id with the other tools. \
-    Call spaces_list to see the Spaces; each Space has its own cookies and logins.
+    Call spaces_list to see the Spaces; each Space has its own cookies and logins. \
+    For a mobile or tablet layout, call device on the tab (iphone, ipad, or a custom width and height). \
+    Never resize the Ora window.
     """
 
     private(set) var sessions: [String: MCPSession] = [:]

@@ -2,6 +2,14 @@ import Foundation
 
 enum ToolSchemas {
     private static let tabID: [String: Any] = ["type": "integer", "description": "Tab id from tabs_create or tabs_context"]
+    private static let deviceProperties: [String: Any] = [
+        "device": ["type": "string", "enum": DeviceRequest.deviceNames],
+        "width": ["type": "integer", "minimum": 200, "maximum": 4000, "description": "Custom width in CSS px"],
+        "height": ["type": "integer", "minimum": 200, "maximum": 4000, "description": "Custom height in CSS px"],
+        "orientation": [
+            "type": "string", "enum": ["portrait", "landscape"], "description": "landscape swaps width and height"
+        ]
+    ]
 
     static var all: [[String: Any]] {
         [
@@ -18,12 +26,13 @@ enum ToolSchemas {
             tool(
                 "tabs_create",
                 "Open a new tab in the background. It opens in the active Space unless space is given, "
-                    + "and does not change the tab the user sees unless active is true. Waits for the page to load.",
+                    + "and does not change the tab the user sees unless active is true. Waits for the page to load. "
+                    + "Optionally open it as a device, as the device tool does.",
                 [
                     "url": ["type": "string", "description": "URL to open (default about:blank)"],
                     "space": ["type": "string", "description": "Space name or space_id from spaces_list; default is the active Space"],
                     "active": ["type": "boolean", "description": "Show the tab to the user (default false)"]
-                ]
+                ].merging(deviceProperties) { $1 }
             ),
             tool("tabs_close", "Close a tab this session opened.", ["tab_id": tabID], required: ["tab_id"]),
             tool(
@@ -31,6 +40,14 @@ enum ToolSchemas {
                 "Go to a URL, or back, forward or reload, and wait for the page to load.",
                 ["tab_id": tabID, "url": ["type": "string", "description": "URL, or back, forward, reload"]],
                 required: ["tab_id", "url"]
+            ),
+            tool(
+                "device",
+                "Show a tab as a phone or tablet without resizing the window: iphone (390x844), ipad (820x1180), "
+                    + "or desktop (leaves the mode). width and height set a custom size. Reloads the page and waits. "
+                    + "The device pixel ratio is not the device's and touch events are not emulated.",
+                ["tab_id": tabID].merging(deviceProperties) { $1 },
+                required: ["tab_id", "device"]
             )
         ] + pageTools + debugTools + [computerTool]
     }

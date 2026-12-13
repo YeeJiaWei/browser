@@ -156,8 +156,7 @@ final class WebKitAgentPage: AgentPage {
 
     // Sends a native scroll-wheel event at a CSS point of the viewport, in CSS pixels.
     func sendScroll(at point: CGPoint, delta: CGVector, modifiers: KeyModifiers) throws {
-        let scale = pageScale
-        let scaled = CGVector(dx: delta.dx * scale, dy: delta.dy * scale)
+        let scaled = ViewportMapping.viewDelta(delta, scale: pageScale)
         try WebKitInputEvents.scroll(at: point, delta: scaled, modifiers: modifiers, to: webView)
     }
 

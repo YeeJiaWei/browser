@@ -7,14 +7,14 @@ enum WebKitInputEvents {
 
     // Returns how many view points one CSS pixel of the page takes.
     static func pageScale(_ webView: WKWebView) -> CGFloat {
-        webView.pageZoom * webView.magnification
+        ViewportMapping.pageScale(pageZoom: webView.pageZoom, magnification: webView.magnification)
     }
 
     // Converts a CSS point of the viewport to a point in the web view.
     static func viewPoint(_ point: CGPoint, in webView: WKWebView) -> CGPoint {
-        let scale = pageScale(webView)
-        let y = webView.isFlipped ? point.y * scale : webView.bounds.height - point.y * scale
-        return CGPoint(x: point.x * scale, y: y)
+        ViewportMapping.viewPoint(
+            point, scale: pageScale(webView), boundsHeight: webView.bounds.height, isFlipped: webView.isFlipped
+        )
     }
 
     // Sends a native left-button mouse event straight to the web view, without the window or the real pointer.
