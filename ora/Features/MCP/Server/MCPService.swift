@@ -13,17 +13,13 @@ final class MCPService: ObservableObject {
     private var server: MCPServer?
     private var handler: MCPProtocolHandler?
 
-    private var isRunningTests: Bool {
-        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-    }
-
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
     }
 
     // Starts the MCP server and writes server.json, once per app run.
     func start() {
-        guard server == nil, !isRunningTests else { return }
+        guard server == nil, !SingleInstance.isTestHost else { return }
         let handler = MCPProtocolHandler(
             version: appVersion,
             callTool: { [weak self] name, arguments, session in
