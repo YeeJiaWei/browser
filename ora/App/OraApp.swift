@@ -68,6 +68,13 @@ class AppState: ObservableObject {
     @Published var isFloatingTabSwitchVisible: Bool = false
     @Published var isFullscreen: Bool = false
     @Published var isURLBarEditing: Bool = false
+    @Published var pendingNewTabEditing: Bool = false
+
+    // Returns whether a new tab asked the address bar to edit, and clears the request.
+    func consumeNewTabEditingRequest() -> Bool {
+        defer { pendingNewTabEditing = false }
+        return pendingNewTabEditing
+    }
 }
 
 struct OraApp: App {

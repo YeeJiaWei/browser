@@ -113,7 +113,7 @@ struct ContainerView: View {
     }
 
     private func addNewTab() {
-        appState.showLauncher = true
+        NotificationCenter.default.post(name: .newTab, object: NSApp.keyWindow)
     }
 
     private func removeTab(_ tab: Tab) {
