@@ -47,6 +47,10 @@ enum TabTools {
         guard let page = context.registry.webKitPage(for: tab) else {
             throw AgentError("Ora could not create a page for the new tab.")
         }
+        AgentTabHighlight.shared.start(
+            tabID: id, tab: tab, colorIndex: AgentTabGrouping.colorIndex(for: context.sessionName),
+            page: page, browser: browser
+        )
         let waiter = page.makeLoadWaiter()
         try await context.registry.waitUntilReady(tab)
         context.registry.syncWarmTabs(browser)

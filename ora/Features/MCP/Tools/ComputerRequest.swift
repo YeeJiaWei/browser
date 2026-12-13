@@ -63,6 +63,7 @@ struct ComputerRequest {
     ) async {
         let browser = context.windows.current()
         AgentCursor.shared.track(tabID: tabID, tab: tab, browser: browser)
+        AgentTabHighlight.shared.pulse(tabID: tabID)
         await AgentCursor.shared.act(
             tabID: tabID, page: page, at: point, label: context.sessionName,
             isOnScreen: AgentCursor.isOnScreen(tab, in: browser), click: click
