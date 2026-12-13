@@ -38,6 +38,7 @@ final class AgentTabRegistry {
         ownerByID[id] = nil
         AgentBuffers.shared.removeTab(id)
         AgentCursor.shared.remove(id)
+        AgentTabHighlight.shared.remove(id)
         if let uuid = uuidByID[id] {
             pages.removeValue(forKey: uuid)?.detach()
         }
@@ -108,6 +109,7 @@ final class AgentTabRegistry {
         let page = WebKitAgentPage(browserPage: browserPage)
         pages[tab.id] = page
         AgentPageHooks.install(on: page, pageKey: browserPage, tabID: id(for: tab))
+        AgentTabHighlight.shared.reattach(tabID: id(for: tab), page: page)
         return page
     }
 
