@@ -14,6 +14,7 @@ struct NormalTabsList: View {
             TabContainer
         ) -> Void
     let onAddNewTab: () -> Void
+    var afterNewTabButton: AnyView?
     @Query var containers: [TabContainer]
     @EnvironmentObject var tabManager: TabManager
     @State private var previousTabIds: [UUID] = []
@@ -21,6 +22,7 @@ struct NormalTabsList: View {
     var body: some View {
         VStack(spacing: 8) {
             NewTabButton(addNewTab: onAddNewTab)
+            if let afterNewTabButton { afterNewTabButton }
             ForEach(tabs) { tab in
                 TabItem(
                     tab: tab,

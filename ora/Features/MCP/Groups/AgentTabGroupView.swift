@@ -25,25 +25,26 @@ struct AgentTabGroupView: View {
                 onClose: closeGroup
             )
             if !shownTabs.isEmpty {
-                HStack(alignment: .top, spacing: 6) {
+                VStack(spacing: 8) {
+                    ForEach(shownTabs) { tab in
+                        TabItem(
+                            tab: tab,
+                            isSelected: tabManager.isActive(tab),
+                            isDragging: false,
+                            onTap: { onSelect(tab) },
+                            onClose: { onClose(tab) },
+                            onDuplicate: { onDuplicate(tab) },
+                            onMoveToContainer: { onMoveToContainer(tab, $0) },
+                            availableContainers: availableContainers
+                        )
+                    }
+                }
+                .padding(.leading, 19)
+                .overlay(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 1)
                         .fill(AgentGroupPalette.color(at: group.colorIndex))
                         .frame(width: 2)
                         .padding(.leading, 11)
-                    VStack(spacing: 8) {
-                        ForEach(shownTabs) { tab in
-                            TabItem(
-                                tab: tab,
-                                isSelected: tabManager.isActive(tab),
-                                isDragging: false,
-                                onTap: { onSelect(tab) },
-                                onClose: { onClose(tab) },
-                                onDuplicate: { onDuplicate(tab) },
-                                onMoveToContainer: { onMoveToContainer(tab, $0) },
-                                availableContainers: availableContainers
-                            )
-                        }
-                    }
                 }
             }
         }

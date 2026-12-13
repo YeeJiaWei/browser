@@ -47,10 +47,6 @@ struct ContainerView: View {
             GeometryReader { scrollArea in
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
-                        AgentTabGroupsSection(
-                            container: container, containers: containers, onSelect: selectTab,
-                            onClose: removeTab, onDuplicate: duplicateTab, onMoveToContainer: moveTab
-                        )
                         NormalTabsList(
                             tabs: normalTabs,
                             draggedItem: $draggedItem,
@@ -59,7 +55,11 @@ struct ContainerView: View {
                             onClose: removeTab,
                             onDuplicate: duplicateTab,
                             onMoveToContainer: moveTab,
-                            onAddNewTab: addNewTab
+                            onAddNewTab: addNewTab,
+                            afterNewTabButton: AnyView(AgentTabGroupsSection(
+                                container: container, containers: containers, onSelect: selectTab,
+                                onClose: removeTab, onDuplicate: duplicateTab, onMoveToContainer: moveTab
+                            ))
                         )
                     }
                     .frame(minHeight: scrollArea.size.height, alignment: .top)
