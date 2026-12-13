@@ -3,6 +3,7 @@ import SwiftData
 import SwiftUI
 
 enum TabType: String, Codable {
+    // pinned and fav exist only to read data stored by older versions
     case pinned
     case fav
     case normal
