@@ -95,6 +95,7 @@ class TabManager: ObservableObject {
         self.tabSearchingService = tabSearchingService
 
         self.modelContext.undoManager = UndoManager()
+        LegacyTabConversion.convertStoredTabs(in: modelContext)
         initializeActiveContainerAndTab()
 
         // Start automatic cleanup timer (every minute)
