@@ -31,14 +31,14 @@ on this date.
 | Read the page structure | Yes | `read_page` | Same |
 | Read the page text | Yes | `get_page_text` | Same |
 | Find an element by text | Yes | `find` | Same |
-| Find an element by description ("the login button") | Yes, natural language | No. `find` matches text only | Missing |
+| Find an element by description ("the login button") | Yes, natural language | `find` asks the Haiku model through the `claude` CLI when the text match finds nothing. About 3 s for each model match | Same |
 | Fill form fields | Yes | `form_input` | Same |
 | Run JavaScript in the page | Yes | `javascript` | Same |
 | Read console messages | Yes | `read_console` | Same |
 | Read network requests | Yes, with full status | `read_network`. No status for documents and resources, no response bodies | Weaker |
 | Upload a file to a file input | Yes | `file_upload`. The `change` event is not trusted | Same |
 | Paste an image or screenshot into a page | Yes | No | Missing |
-| Several actions in one call (batch) | Yes | No | Missing |
+| Several actions in one call (batch) | Yes | `browser_batch`, at most 25 actions | Same |
 | Record a GIF of the session | Yes | No | Missing |
 | Saved shortcuts and workflows | Yes | No | Missing |
 | Resize the browser window | Yes | No, by design | Replaced by `device` |
@@ -85,10 +85,9 @@ on this date.
 
 1. **Permission for each site or each Space.** This is the only missing item that protects company
    accounts. The smallest version is one switch for each Space: "agents allowed in this Space".
-2. **Batch tool.** Fewer round trips, so agent runs are faster and cost less.
-3. **Find by description.** The tool needs a model call. Propose a decision model (Jev) or a small
-   model before a generative model.
-4. **Image paste, GIF recording, saved shortcuts.** Conveniences.
+2. **Image paste, GIF recording, saved shortcuts.** Conveniences.
+3. **Faster find by description.** Each model match starts the `claude` CLI (about 3 s). A model
+   process that stays running, or a decision model (Jev), can make it faster.
 
 ## What was checked on screen
 
