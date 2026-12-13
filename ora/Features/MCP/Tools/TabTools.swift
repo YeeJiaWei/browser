@@ -3,8 +3,9 @@ import Foundation
 @MainActor
 enum TabTools {
     // Formats one tab line for tabs_context and tabs_create.
-    static func tabLine(id: Int, owned: Bool, space: String, title: String, url: String) -> String {
-        "tab_id=\(id) owned=\(owned) space=\"\(SpaceTools.quoted(space))\" "
+    static func tabLine(id: Int, owned: Bool, space: String, title: String, url: String, group: String? = nil) -> String {
+        let groupField = group.map { "group=\"\(SpaceTools.quoted($0))\" " } ?? ""
+        return "tab_id=\(id) owned=\(owned) space=\"\(SpaceTools.quoted(space))\" " + groupField
             + "title=\"\(SpaceTools.quoted(title))\" url=\(url)"
     }
 
@@ -19,7 +20,8 @@ enum TabTools {
                 let id = context.registry.id(for: tab)
                 let owned = context.registry.owns(id, session: context.session)
                 let url = (tab.browserPage?.currentURL ?? tab.url).absoluteString
-                let line = tabLine(id: id, owned: owned, space: container.name, title: tab.title, url: url)
+                let group = owned ? AgentTabGroupStore.shared.label(of: tab) : nil
+                let line = tabLine(id: id, owned: owned, space: container.name, title: tab.title, url: url, group: group)
                 if owned { ownedLines.append(line) } else { otherLines.append(line) }
             }
         }
@@ -41,6 +43,7 @@ enum TabTools {
         let tab = makeBackgroundTab(url: url, in: container, browser: browser)
         let id = context.registry.id(for: tab)
         context.registry.own(id, session: context.session)
+        AgentTabGroupStore.shared.add(tab: tab, sessionID: context.session, label: context.sessionName)
         guard let page = context.registry.webKitPage(for: tab) else {
             throw AgentError("Ora could not create a page for the new tab.")
         }
@@ -52,7 +55,9 @@ enum TabTools {
         }
         let outcome = await page.waitForLoad(waiter, timeout: AgentTabRegistry.loadTimeout)
         let finalURL = outcome.url?.absoluteString ?? url.absoluteString
-        var text = "Created " + tabLine(id: id, owned: true, space: container.name, title: outcome.title, url: finalURL)
+        var text = "Created " + tabLine(
+            id: id, owned: true, space: container.name, title: outcome.title, url: finalURL, group: context.sessionName
+        )
         if outcome.timedOut {
             text += "\nThe page is still loading after \(Int(AgentTabRegistry.loadTimeout)) s."
         }

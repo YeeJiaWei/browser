@@ -63,7 +63,7 @@ final class MCPProtocolHandler {
         }
         let params = message["params"] as? [String: Any] ?? [:]
         if method == "initialize" {
-            return initialize(id: id, params: params)
+            return initialize(id: id, params: params, labelHeader: request.header(SessionLabel.header))
         }
         guard let sessionID = request.header(Self.sessionHeader) else {
             let body = Self.error(id: id, code: -32600, message: "Missing \(Self.sessionHeader) header. Call initialize first.")
@@ -93,14 +93,17 @@ final class MCPProtocolHandler {
     }
 
     // Starts a session and returns the server's capabilities.
-    private func initialize(id: Any?, params: [String: Any]) -> HTTPResponse {
+    private func initialize(id: Any?, params: [String: Any], labelHeader: String?) -> HTTPResponse {
         let requested = params["protocolVersion"] as? String ?? ""
         let protocolVersion = Self.supportedProtocolVersions.contains(requested)
             ? requested : Self.supportedProtocolVersions[1]
         let clientInfo = params["clientInfo"] as? [String: Any]
+        let clientName = clientInfo?["name"] as? String ?? "client"
+        let baseLabel = SessionLabel.decodeFromHeader(labelHeader) ?? SessionLabel.sanitize(clientName) ?? "client"
         let session = MCPSession(
             id: UUID().uuidString.lowercased(),
-            clientName: clientInfo?["name"] as? String ?? "client",
+            clientName: clientName,
+            label: SessionLabel.unique(baseLabel, among: sessions.values.map(\.label)),
             createdAt: Date()
         )
         sessions[session.id] = session
