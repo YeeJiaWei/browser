@@ -7,6 +7,8 @@ final class StdioRelayClient {
         let body: Data
     }
 
+    private static let workingFolderLabel = SessionLabel.folderName(ofPath: FileManager.default.currentDirectoryPath)
+
     private var info: ServerInfo
     private var sessionID: String?
     private var initializeBody: Data?
@@ -131,6 +133,9 @@ final class StdioRelayClient {
         request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue("Bearer \(info.token)", forHTTPHeaderField: "Authorization")
         if let sessionID { request.setValue(sessionID, forHTTPHeaderField: MCPProtocolHandler.sessionHeader) }
+        if let label = Self.workingFolderLabel {
+            request.setValue(SessionLabel.encodeForHeader(label), forHTTPHeaderField: SessionLabel.header)
+        }
         return Self.send(request, session: session)
     }
 

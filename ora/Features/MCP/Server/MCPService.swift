@@ -23,7 +23,7 @@ final class MCPService: ObservableObject {
         let handler = MCPProtocolHandler(
             version: appVersion,
             callTool: { [weak self] name, arguments, session in
-                let sessionName = self?.handler?.sessions[session]?.clientName ?? "agent"
+                let sessionName = self?.handler?.sessions[session]?.label ?? "agent"
                 return await ToolRouter.call(
                     name: name, arguments: arguments, session: session, sessionName: sessionName
                 )
