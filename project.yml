@@ -63,7 +63,7 @@ targets:
         NSMicrophoneUsageDescription: "Allows websites to use the microphone, for example during calls or dictation."
         SUFeedURL: "https://the-ora.github.io/browser/appcast.xml"
         SUPublicEDKey: "Ozj+rezzbJAD76RfajtfQ7rFojJbpFSCl/0DcFSBCTI="
-        SUEnableAutomaticChecks: YES
+        SUEnableAutomaticChecks: NO
         SUEnableInstallerLauncherService: YES
         CFBundleURLTypes:
           - CFBundleURLName: Ora Browser
@@ -124,7 +124,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SUFeedURL: "https://the-ora.github.io/browser/appcast.xml"
         SUPublicEDKey: "Ozj+rezzbJAD76RfajtfQ7rFojJbpFSCl/0DcFSBCTI="
-        SUEnableAutomaticChecks: YES
+        SUEnableAutomaticChecks: NO
         SUEnableInstallerLauncherService: YES
       configs:
         Debug:

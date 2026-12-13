@@ -22,6 +22,7 @@ class UpdateService: NSObject, ObservableObject {
     }
 
     private func setupUpdater() {
+        guard ForkBuild.usesUpstreamUpdates else { return }
         let hostBundle = Bundle.main
         let applicationBundle = hostBundle
         let userDriver = SPUStandardUserDriver(hostBundle: hostBundle, delegate: nil)
