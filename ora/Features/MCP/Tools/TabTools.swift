@@ -4,11 +4,15 @@ import Foundation
 enum TabTools {
     // Formats one tab line for tabs_context and tabs_create.
     static func tabLine(
-        id: Int, owned: Bool, space: String, title: String, url: String, group: String? = nil, device: String? = nil
+        id: Int, owned: Bool, space: String, title: String, url: String, group: String? = nil, device: String? = nil,
+        spaceID: UUID? = nil, spaceIcon: String? = nil
     ) -> String {
+        let spaceIDField = spaceID.map { "space_id=\($0.uuidString) " } ?? ""
+        let iconField = spaceIcon.map { "space_icon=\"\(SpaceTools.quoted($0))\" " } ?? ""
         let groupField = group.map { "group=\"\(SpaceTools.quoted($0))\" " } ?? ""
         let deviceField = device.map { "device=\"\($0)\" " } ?? ""
-        return "tab_id=\(id) owned=\(owned) space=\"\(SpaceTools.quoted(space))\" " + groupField + deviceField
+        return "tab_id=\(id) owned=\(owned) space=\"\(SpaceTools.quoted(space))\" " + spaceIDField + iconField
+            + groupField + deviceField
             + "title=\"\(SpaceTools.quoted(title))\" url=\(url)"
     }
 
@@ -27,7 +31,8 @@ enum TabTools {
                 let device = owned ? ResponsiveModeStore.shared.mode(for: tab.id)?.label : nil
                 let line = tabLine(
                     id: id, owned: owned, space: container.name, title: tab.title, url: url,
-                    group: group, device: device
+                    group: group, device: device,
+                    spaceID: container.id, spaceIcon: SpaceIconPalette.describe(container)
                 )
                 if owned { ownedLines.append(line) } else { otherLines.append(line) }
             }
@@ -68,7 +73,8 @@ enum TabTools {
         let outcome = await page.waitForLoad(waiter, timeout: AgentTabRegistry.loadTimeout)
         let finalURL = outcome.url?.absoluteString ?? url.absoluteString
         var text = "Created " + tabLine(
-            id: id, owned: true, space: container.name, title: outcome.title, url: finalURL, group: context.sessionName
+            id: id, owned: true, space: container.name, title: outcome.title, url: finalURL, group: context.sessionName,
+            spaceID: container.id, spaceIcon: SpaceIconPalette.describe(container)
         )
         if outcome.timedOut {
             text += "\nThe page is still loading after \(Int(AgentTabRegistry.loadTimeout)) s."
