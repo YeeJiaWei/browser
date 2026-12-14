@@ -111,7 +111,11 @@ struct TabItem: View {
             )
             tabTitle
             Spacer()
-            actionButton
+            if isHovering {
+                actionButton
+            } else {
+                openedInSpaceMark
+            }
         }
         .onAppear {
             if tabManager.isActive(tab) {
@@ -195,6 +199,20 @@ struct TabItem: View {
 
     private var textColor: Color {
         isSelected ? .white : theme.foreground
+    }
+
+    // Shows the emoji of the space the tab was opened in; older tabs use their current space.
+    @ViewBuilder
+    private var openedInSpaceMark: some View {
+        let originId = tab.openedInContainerId ?? tab.container.id
+        let currentSpace: TabContainer? = tab.container.id == originId ? tab.container : nil
+        if let origin = availableContainers.first(where: { $0.id == originId }) ?? currentSpace {
+            Text(origin.emoji)
+                .font(.system(size: 10))
+                .foregroundColor(textColor.opacity(0.8))
+                .frame(width: 16, height: 16)
+                .help("Opened in \(origin.name)")
+        }
     }
 
     @ViewBuilder

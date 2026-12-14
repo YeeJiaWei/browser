@@ -16,6 +16,7 @@ private struct ClosedTabSnapshot {
     let type: TabType
     let order: Int
     let backgroundColorHex: String
+    let openedInContainerId: UUID?
     let isPrivate: Bool
 
     init(tab: Tab) {
@@ -31,6 +32,7 @@ private struct ClosedTabSnapshot {
         type = tab.type
         order = tab.order
         backgroundColorHex = tab.backgroundColorHex
+        openedInContainerId = tab.openedInContainerId
         isPrivate = tab.isPrivate
     }
 }
@@ -430,6 +432,7 @@ class TabManager: ObservableObject {
         restoredTab.createdAt = snapshot.createdAt
         restoredTab.lastAccessedAt = snapshot.lastAccessedAt
         restoredTab.backgroundColorHex = snapshot.backgroundColorHex
+        restoredTab.openedInContainerId = snapshot.openedInContainerId
 
         modelContext.insert(restoredTab)
         container.tabs.append(restoredTab)
