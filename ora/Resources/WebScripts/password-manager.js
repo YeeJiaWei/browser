@@ -237,34 +237,8 @@
         }, 50);
     }
 
-    function handleSubmit(event) {
-        const form = event.target;
-        if (!(form instanceof HTMLFormElement)) {
-            return;
-        }
-
-        const inputs = Array.from(form.querySelectorAll("input"))
-            .filter(isRelevantInput)
-            .filter(isVisible);
-        const passwordFields = inputs.filter((input) => input.type === "password" && input.value);
-
-        if (!passwordFields.length) {
-            return;
-        }
-
-        const usernameField = inputs.find((input) => isUsernameField(input) && input.value);
-        const createAccount = passwordFields.length > 1 || passwordFields.some(isNewPasswordField);
-        const chosenPassword = passwordFields[passwordFields.length - 1].value;
-
-        send({
-            type: "submit",
-            submit: {
-                hostname: window.location.hostname,
-                username: usernameField ? usernameField.value : "",
-                password: chosenPassword,
-                action: createAccount ? "createAccount" : "login"
-            }
-        });
+    function handleSubmit() {
+        send({ type: "submit" });
     }
 
     function sendKeyCommand(command) {

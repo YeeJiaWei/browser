@@ -112,8 +112,6 @@ struct PasswordsSettingsView: View {
                         || !settings.passwordAutofillEnabled
                         || !selectedProvider.usesBuiltInOverlay
                 )
-            Toggle("Prompt to save passwords", isOn: $settings.passwordSavePromptsEnabled)
-                .disabled(!settings.passwordsEnabled || !selectedProvider.usesBuiltInVault)
 
             if !selectedProvider.isAvailable {
                 Text("\(selectedProvider.title) is not yet integrated.")

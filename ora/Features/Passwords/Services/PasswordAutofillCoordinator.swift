@@ -47,17 +47,9 @@ struct PasswordBridgeFocusPayload: Codable, Equatable {
     let rect: PasswordBridgeRect
 }
 
-struct PasswordBridgeSubmitPayload: Codable, Equatable {
-    let hostname: String
-    let username: String
-    let password: String
-    let action: PasswordFormAction
-}
-
 struct PasswordBridgeEvent: Codable, Equatable {
     let type: String
     let focus: PasswordBridgeFocusPayload?
-    let submit: PasswordBridgeSubmitPayload?
     let keyCommand: PasswordAutofillKeyCommand?
     let fieldID: String?
     let rect: PasswordBridgeRect?
@@ -121,14 +113,6 @@ struct PasswordAutofillOverlayState: Equatable {
     }
 }
 
-struct PasswordSavePromptDetails: Equatable {
-    let title: String
-    let message: String
-    let confirmButtonTitle: String
-    let neverButtonTitle: String
-    let showsSecurityWarning: Bool
-}
-
 final class PasswordAutofillCoordinator {
     weak var tab: Tab?
 
@@ -168,9 +152,6 @@ final class PasswordAutofillCoordinator {
             }
         case "submit":
             clearAutofillState()
-            if let submit = message.submit {
-                handleSubmit(submit, pageURL: pageURL)
-            }
         default:
             break
         }
@@ -344,111 +325,6 @@ final class PasswordAutofillCoordinator {
         }
     }
 
-    private func handleSubmit(_ payload: PasswordBridgeSubmitPayload, pageURL: URL?) {
-        let provider = providers.descriptor(for: settings.passwordManagerProvider)
-        guard settings.passwordsEnabled,
-              settings.passwordSavePromptsEnabled,
-              provider.usesBuiltInVault,
-              tab?.isPrivate == false,
-              let pageURL,
-              let normalizedHost = PasswordManagerService.normalizedHost(from: pageURL)
-        else {
-            return
-        }
-
-        guard settings.allowsPasswordSavePrompts(for: normalizedHost) else {
-            return
-        }
-
-        let trimmedUsername = payload.username.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedPassword = payload.password.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard payload.action == .login || payload.action == .createAccount,
-              !trimmedPassword.isEmpty
-        else {
-            return
-        }
-
-        let matchingEntry = passwordManager
-            .matchingEntries(for: pageURL, containerID: tab?.container.id)
-            .first { $0.username == trimmedUsername }
-
-        if let matchingEntry,
-           let storedPassword = try? passwordManager.revealPassword(for: matchingEntry),
-           storedPassword == trimmedPassword
-        {
-            return
-        }
-
-        let prompt = Self.savePromptDetails(
-            for: pageURL,
-            username: trimmedUsername,
-            normalizedHost: normalizedHost,
-            isUpdate: matchingEntry != nil
-        )
-
-        let saveAction: () -> Void = {
-            _ = try? self.passwordManager.upsertCredential(
-                for: pageURL,
-                username: trimmedUsername,
-                password: trimmedPassword,
-                containerID: self.tab?.container.id
-            )
-        }
-
-        Task { @MainActor [weak self] in
-            self?.presentSavePrompt(
-                prompt,
-                normalizedHost: normalizedHost,
-                saveAction: saveAction
-            )
-        }
-    }
-
-    @MainActor
-    private func presentSavePrompt(
-        _ prompt: PasswordSavePromptDetails,
-        normalizedHost: String,
-        saveAction: @escaping () -> Void
-    ) {
-        guard let window = presentationWindow() else {
-            return
-        }
-
-        let alert = NSAlert()
-        alert.alertStyle = prompt.showsSecurityWarning ? .warning : .informational
-        alert.messageText = prompt.title
-        alert.informativeText = prompt.message
-        alert.addButton(withTitle: prompt.confirmButtonTitle)
-        alert.addButton(withTitle: "Not Now")
-        alert.addButton(withTitle: prompt.neverButtonTitle)
-        alert.beginSheetModal(for: window) { response in
-            switch response {
-            case .alertFirstButtonReturn:
-                saveAction()
-            case .alertThirdButtonReturn:
-                self.settings.suppressPasswordSavePrompts(for: normalizedHost)
-            default:
-                break
-            }
-        }
-    }
-
-    @MainActor
-    private func presentationWindow() -> NSWindow? {
-        if let window = tab?.pageWindow {
-            return window
-        }
-
-        if let appDelegate = NSApp.delegate as? AppDelegate {
-            return appDelegate.getWindow()
-        }
-
-        return NSApp.keyWindow
-            ?? NSApp.windows.first(where: { $0.isVisible })
-            ?? NSApp.windows.first
-    }
-
     private func scheduleDismissOverlay() {
         dismissWorkItem?.cancel()
         let workItem = DispatchWorkItem { [weak self] in
@@ -569,42 +445,6 @@ final class PasswordAutofillCoordinator {
         let suggestionCount = overlay.suggestions.count
         guard suggestionCount > 0 else { return -1 }
         return min(max(selectionIndex, 0), suggestionCount - 1)
-    }
-
-    static func savePromptDetails(
-        for pageURL: URL,
-        username: String,
-        normalizedHost: String,
-        isUpdate: Bool
-    ) -> PasswordSavePromptDetails {
-        let accountLabel = username.isEmpty ? normalizedHost : username
-        let isInsecurePage = pageURL.scheme?.localizedCaseInsensitiveCompare("http") == .orderedSame
-
-        if isInsecurePage {
-            let actionTitle = isUpdate ? "Update Password on Insecure Page" : "Save Password on Insecure Page"
-            let buttonTitle = isUpdate ? "Update Anyway" : "Save Anyway"
-            let actionVerb = isUpdate ? "update" : "save"
-            return PasswordSavePromptDetails(
-                title: actionTitle,
-                message: "This page uses an insecure connection (http://), so other people on the network may be able to read the password. Do you still want to \(actionVerb) the password for \(accountLabel)?",
-                confirmButtonTitle: buttonTitle,
-                neverButtonTitle: "Never on This Site",
-                showsSecurityWarning: true
-            )
-        }
-
-        let title = isUpdate ? "Update Password" : "Save Password"
-        let message = isUpdate
-            ? "Update the saved password for \(accountLabel)?"
-            : "Save the password for \(accountLabel)?"
-
-        return PasswordSavePromptDetails(
-            title: title,
-            message: message,
-            confirmButtonTitle: title,
-            neverButtonTitle: "Never on This Site",
-            showsSecurityWarning: false
-        )
     }
 
     static func resolveSuggestions(
