@@ -11,8 +11,10 @@ struct NewContainerButton: View {
     var body: some View {
         Button(action: {
             dialogManager.show { id in
-                NewContainerDialog(dismiss: { dialogManager.dismiss(id: id) })
-                    .environmentObject(tabManager)
+                NewContainerDialog(
+                    onCreate: { name, emoji in tabManager.createContainer(name: name, emoji: emoji) },
+                    dismiss: { dialogManager.dismiss(id: id) }
+                )
             }
         }) {
             HStack {
@@ -29,7 +31,8 @@ struct NewContainerButton: View {
     }
 }
 
-private struct NewContainerDialog: View {
+struct NewContainerDialog: View {
+    let onCreate: (_ name: String, _ emoji: String) -> Void
     let dismiss: () -> Void
 
     @State private var name = ""
@@ -37,7 +40,6 @@ private struct NewContainerDialog: View {
     @State private var isEmojiPickerOpen = false
 
     @Environment(\.theme) private var theme
-    @EnvironmentObject var tabManager: TabManager
 
     var body: some View {
         // Outer frame
@@ -111,7 +113,7 @@ private struct NewContainerDialog: View {
     private func createContainer() {
         guard !name.isEmpty else { return }
         let finalEmoji = emoji.isEmpty ? ContainerConstants.defaultEmoji : emoji
-        tabManager.createContainer(name: name, emoji: finalEmoji)
+        onCreate(name, finalEmoji)
         dismiss()
     }
 }

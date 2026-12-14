@@ -163,13 +163,16 @@ class TabManager: ObservableObject {
     }
 
     @discardableResult
-    func createContainer(name: String = "Default", emoji: String = "•") -> TabContainer {
+    func createContainer(name: String = "Default", emoji: String = "•", activate: Bool = true) -> TabContainer {
         let newContainer = TabContainer(name: name, emoji: emoji)
         modelContext.insert(newContainer)
-        activeContainer = newContainer
-        self.activeTab = nil
+        if activate {
+            activeContainer = newContainer
+            self.activeTab = nil
+        }
         try? modelContext.save()
         //        _ = fetchContainers() // Refresh containers
+        NotificationCenter.default.post(name: .spacesDidChange, object: nil)
         return newContainer
     }
 
@@ -177,6 +180,7 @@ class TabManager: ObservableObject {
         container.name = name
         container.emoji = emoji
         try? modelContext.save()
+        NotificationCenter.default.post(name: .spacesDidChange, object: nil)
     }
 
     func deleteContainer(_ container: TabContainer) {
@@ -210,6 +214,7 @@ class TabManager: ObservableObject {
             modelContext.delete(containerToDelete)
             try? modelContext.save()
             SettingsStore.shared.removeContainerSettings(for: containerId)
+            NotificationCenter.default.post(name: .spacesDidChange, object: nil)
 
             activateFallbackContainerIfNeeded(afterDeletingActiveContainer: wasActiveContainer)
         }
