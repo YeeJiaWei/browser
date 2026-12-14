@@ -33,7 +33,7 @@ struct SpacesSettingsView: View {
                 List(selection: $selectedContainerId) {
                     ForEach(containers) { container in
                         HStack {
-                            Text(container.emoji)
+                            SpaceAvatar(container: container, size: 18)
                             Text(container.name)
                         }
                         .tag(container.id)
@@ -61,6 +61,9 @@ struct SpacesSettingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if let container = selectedContainer {
+                        SpaceIconCard(container: container, onSave: saveSpaceIcon)
+                            .id(container.id)
+
                         SettingsCard(header: "Defaults") {
                             Grid(alignment: .leading, verticalSpacing: 12) {
                                 GridRow {
@@ -264,6 +267,19 @@ struct SpacesSettingsView: View {
         if let selectedContainerId, !containers.contains(where: { $0.id == selectedContainerId }) {
             self.selectedContainerId = containers.first?.id
         }
+    }
+
+    // Saves a space's name, emoji and colour through a browser window, so its sidebar updates too.
+    private func saveSpaceIcon(id: UUID, name: String, emoji: String, colorHex: String?) {
+        if let browser = AgentBrowserWindows.shared.current() {
+            browser.tabManager.updateSpaceIcon(id: id, name: name, emoji: emoji, colorHex: colorHex)
+        } else if let container = containers.first(where: { $0.id == id }) {
+            container.name = name
+            container.emoji = emoji
+            container.colorHex = colorHex
+            try? modelContext.save()
+        }
+        reloadContainers()
     }
 
     // Creates a space without switching the browser to it, then offers to import sessions into it.

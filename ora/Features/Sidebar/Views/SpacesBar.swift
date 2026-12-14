@@ -54,8 +54,7 @@ struct SpacesBar: View {
                 tabManager.activateContainer(container)
             }
         } label: {
-            Text(container.emoji)
-                .font(.system(size: container.emoji == ContainerConstants.defaultEmoji ? 22 : 16))
+            SpaceAvatar(container: container, size: 24)
                 .frame(width: 32, height: 32)
                 .grayscale(isActive || isHovered ? 0 : 0.5)
                 .opacity(isActive ? 1 : 0.6)

@@ -178,6 +178,16 @@ class TabManager: ObservableObject {
         return newContainer
     }
 
+    // Sets a space's name, emoji and icon colour.
+    func updateSpaceIcon(id: UUID, name: String, emoji: String, colorHex: String?) {
+        guard let container = fetchContainer(id: id) else { return }
+        container.name = name
+        container.emoji = emoji
+        container.colorHex = colorHex
+        try? modelContext.save()
+        NotificationCenter.default.post(name: .spacesDidChange, object: nil)
+    }
+
     func renameContainer(_ container: TabContainer, name: String, emoji: String) {
         container.name = name
         container.emoji = emoji

@@ -202,12 +202,9 @@ struct TabItem: View {
         isSelected ? .white : theme.foreground
     }
 
-    // Shows the emoji of the space whose logins the tab uses.
+    // Shows the icon of the space whose logins the tab uses.
     private var openedInSpaceMark: some View {
-        Text(tab.container.emoji)
-            .font(.system(size: 10))
-            .foregroundColor(textColor.opacity(0.8))
-            .frame(width: 16, height: 16)
+        SpaceAvatar(container: tab.container, size: 16)
             .help(spaceMarkHelp)
     }
 
