@@ -5,6 +5,7 @@ struct OraCommands: Commands {
     @AppStorage("ui.sidebar.hidden") private var isSidebarHidden: Bool = false
     @AppStorage("ui.sidebar.position") private var sidebarPosition: SidebarPosition = .primary
     @AppStorage("ui.toolbar.hidden") private var isToolbarHidden: Bool = false
+    @AppStorage("ui.spacesbar.hidden") private var isSpacesBarHidden: Bool = false
     @AppStorage("ui.toolbar.showfullurl") private var showFullURL: Bool = false
     @Environment(\.openWindow) private var openWindow
 
@@ -86,6 +87,11 @@ struct OraCommands: Commands {
                 NotificationCenter.default.post(name: .toggleToolbar, object: NSApp.keyWindow)
             }
             .keyboardShortcut(KeyboardShortcuts.App.toggleToolbar.keyboardShortcut)
+
+            Button(isSpacesBarHidden ? "Show Spaces Sidebar" : "Hide Spaces Sidebar") {
+                isSpacesBarHidden.toggle()
+            }
+            .keyboardShortcut(KeyboardShortcuts.App.toggleSpacesBar.keyboardShortcut)
 
             Button("Responsive Design Mode") {
                 NotificationCenter.default.post(name: .toggleResponsiveMode, object: NSApp.keyWindow)
