@@ -56,10 +56,12 @@ struct ContainerView: View {
                             onDuplicate: duplicateTab,
                             onMoveToContainer: moveTab,
                             onAddNewTab: addNewTab,
-                            groupsSection: AnyView(AgentTabGroupsSection(
-                                container: container, containers: containers, onSelect: selectTab,
-                                onClose: removeTab, onDuplicate: duplicateTab, onMoveToContainer: moveTab
-                            ))
+                            groupsSection: AnyView(ForEach(containers) { space in
+                                AgentTabGroupsSection(
+                                    container: space, containers: containers, onSelect: selectTab,
+                                    onClose: removeTab, onDuplicate: duplicateTab, onMoveToContainer: moveTab
+                                )
+                            })
                         )
                     }
                     .frame(minHeight: scrollArea.size.height, alignment: .top)
@@ -70,10 +72,13 @@ struct ContainerView: View {
         .modifier(OraWindowDragGesture())
     }
 
+    // Lists the tabs of every space, space by space, each in its own order.
     private var normalTabs: [Tab] {
-        return container.tabs
-            .sorted(by: { $0.order > $1.order })
-            .filter { $0.type == .normal && !agentGroups.groupedTabIDs(in: container).contains($0.id) }
+        containers.flatMap { space in
+            space.tabs
+                .sorted(by: { $0.order > $1.order })
+                .filter { $0.type == .normal && !agentGroups.groupedTabIDs(in: space).contains($0.id) }
+        }
     }
 
     private func addNewTab() {

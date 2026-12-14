@@ -575,9 +575,9 @@ class TabManager: ObservableObject {
     }
 
     func selectTabAtIndex(_ index: Int) {
-        guard let container = activeContainer else { return }
-
-        let allTabs = container.tabs.sorted(by: { $0.order > $1.order })
+        let allTabs = fetchContainers()
+            .sorted(by: { $0.createdAt < $1.createdAt })
+            .flatMap { $0.tabs.sorted(by: { $0.order > $1.order }) }
 
         // Handle special case: Command+9 selects the last tab
         let targetIndex = (index == 9) ? allTabs.count - 1 : index - 1

@@ -15,7 +15,7 @@ struct SidebarView: View {
     @EnvironmentObject var sidebarManager: SidebarManager
     @EnvironmentObject var toolbarManager: ToolbarManager
 
-    @Query var containers: [TabContainer]
+    @Query(sort: \TabContainer.createdAt) var containers: [TabContainer]
     @Query(filter: nil, sort: [.init(\History.lastAccessedAt, order: .reverse)])
     var histories: [History]
 
@@ -39,21 +39,6 @@ struct SidebarView: View {
             return session.tabID != activeId
         }
         return media.isVisible && !others.isEmpty
-    }
-
-    private var selectedContainerIndex: Binding<Int> {
-        Binding(
-            get: {
-                guard let activeContainer = tabManager.activeContainer else {
-                    return 0
-                }
-                return containers.firstIndex { $0.id == activeContainer.id } ?? 0
-            },
-            set: { newIndex in
-                guard newIndex >= 0, newIndex < containers.count else { return }
-                tabManager.activateContainer(containers[newIndex])
-            }
-        )
     }
 
     var body: some View {
@@ -105,8 +90,8 @@ struct SidebarView: View {
                     if value.translation.width > 0 {
                         dragOffset = value.translation.width
                     }
-                } else if selectedContainerIndex.wrappedValue == 0 {
-                    // Swipe left from first container to show downloads
+                } else {
+                    // Swipe left to show downloads
                     if value.translation.width < 0 {
                         dragOffset = value.translation.width
                     }
@@ -127,7 +112,7 @@ struct SidebarView: View {
                             dragOffset = 0
                         }
                     }
-                } else if selectedContainerIndex.wrappedValue == 0 {
+                } else {
                     if -value.translation.width > threshold
                         || -value.predictedEndTranslation.width > threshold * 2
                     {
@@ -140,8 +125,6 @@ struct SidebarView: View {
                             dragOffset = 0
                         }
                     }
-                } else {
-                    dragOffset = 0
                 }
             }
     }
@@ -157,23 +140,16 @@ struct SidebarView: View {
             } else {
                 SidebarHeader()
             }
-            NSPageView(
-                selection: selectedContainerIndex,
-                pageObjects: containers,
-                idKeyPath: \.name
-            ) { container in
+            if let container = tabManager.activeContainer ?? containers.first {
                 ContainerView(
                     container: container,
                     selectedContainer: container.name,
                     containers: containers
                 )
                 .padding(.horizontal, 10)
-                .environmentObject(tabManager)
-                .environmentObject(historyManager)
-                .environmentObject(downloadManager)
-                .environmentObject(appState)
-                .environmentObject(privacyMode)
-                .environmentObject(toolbarManager)
+                .frame(maxHeight: .infinity)
+            } else {
+                Spacer()
             }
 
             if shouldShowMediaWidget {

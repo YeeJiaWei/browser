@@ -202,18 +202,21 @@ struct TabItem: View {
         isSelected ? .white : theme.foreground
     }
 
-    // Shows the emoji of the space the tab was opened in; older tabs use their current space.
-    @ViewBuilder
+    // Shows the emoji of the space whose logins the tab uses.
     private var openedInSpaceMark: some View {
-        let originId = tab.openedInContainerId ?? tab.container.id
-        let currentSpace: TabContainer? = tab.container.id == originId ? tab.container : nil
-        if let origin = availableContainers.first(where: { $0.id == originId }) ?? currentSpace {
-            Text(origin.emoji)
-                .font(.system(size: 10))
-                .foregroundColor(textColor.opacity(0.8))
-                .frame(width: 16, height: 16)
-                .help("Opened in \(origin.name)")
-        }
+        Text(tab.container.emoji)
+            .font(.system(size: 10))
+            .foregroundColor(textColor.opacity(0.8))
+            .frame(width: 16, height: 16)
+            .help(spaceMarkHelp)
+    }
+
+    private var spaceMarkHelp: String {
+        let space = tab.container
+        guard let originId = tab.openedInContainerId, originId != space.id,
+              let origin = availableContainers.first(where: { $0.id == originId })
+        else { return "In \(space.name)" }
+        return "In \(space.name) · opened in \(origin.name)"
     }
 
     @ViewBuilder
