@@ -142,9 +142,10 @@ struct TabItem: View {
                 }
             }
         }
-        .padding(8)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
         .opacity(isDragging ? 0.0 : 1.0)
-        .background(backgroundColor, in: .rect(cornerRadius: 10))
+        .background(backgroundColor, in: .rect(cornerRadius: 8))
         .overlay(
             isDragging ?
                 ConditionallyConcentricRectangle(cornerRadius: 10)
@@ -177,7 +178,7 @@ struct TabItem: View {
 
     private var tabTitle: some View {
         Text(tab.title)
-            .font(.system(size: 13))
+            .font(.system(size: 12))
             .foregroundColor(textColor)
             .lineLimit(1)
     }

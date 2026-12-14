@@ -18,7 +18,7 @@ struct ContainerView: View {
     @State private var dragSession: UUID?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
             if toolbarManager.isToolbarHidden {
                 SidebarURLDisplay()
             }
@@ -46,7 +46,7 @@ struct ContainerView: View {
             // tabs also zooms the window on a double click.
             GeometryReader { scrollArea in
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 0) {
                         NormalTabsList(
                             tabs: normalTabs,
                             draggedItem: $draggedItem,
@@ -56,7 +56,7 @@ struct ContainerView: View {
                             onDuplicate: duplicateTab,
                             onMoveToContainer: moveTab,
                             onAddNewTab: addNewTab,
-                            afterNewTabButton: AnyView(AgentTabGroupsSection(
+                            groupsSection: AnyView(AgentTabGroupsSection(
                                 container: container, containers: containers, onSelect: selectTab,
                                 onClose: removeTab, onDuplicate: duplicateTab, onMoveToContainer: moveTab
                             ))
