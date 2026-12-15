@@ -115,12 +115,6 @@ struct OraRoot: View {
             .enableInjection()
             .onAppear {
                 downloadManager.toastManager = toastManager
-                Task {
-                    let containerIDs = await MainActor.run {
-                        (try? tabContext.fetch(FetchDescriptor<TabContainer>()))?.map(\.id) ?? []
-                    }
-                    await AdBlockService.shared.start(containerIDs: containerIDs)
-                }
 
                 // Dialog keyboard shortcuts (highest priority — checked first)
                 keyModifierListener.registerKeyDownHandler { event in

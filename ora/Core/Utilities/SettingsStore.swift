@@ -145,9 +145,7 @@ class SettingsStore: ObservableObject {
     private let autoUpdateKey = "settings.autoUpdateEnabled"
     private let trackingThirdPartyKey = "settings.tracking.blockThirdParty"
     private let fingerprintingKey = "settings.tracking.blockFingerprinting"
-    private let adBlockingKey = "settings.tracking.adBlocking"
     private let cookiesPolicyKey = "settings.cookies.policy"
-    private let adBlockFilterListsKey = "settings.adBlock.filterLists"
     private let sitePermissionsKey = "settings.permissions.sitePermissions"
     private let customSearchEnginesKey = "settings.customSearchEngines"
     private let globalDefaultSearchEngineKey = "settings.globalDefaultSearchEngine"
@@ -191,20 +189,12 @@ class SettingsStore: ObservableObject {
         didSet { defaults.set(blockFingerprinting, forKey: fingerprintingKey) }
     }
 
-    @Published var adBlocking: Bool {
-        didSet { defaults.set(adBlocking, forKey: adBlockingKey) }
-    }
-
     @Published var cookiesPolicy: CookiesPolicy {
         didSet { defaults.set(cookiesPolicy.rawValue, forKey: cookiesPolicyKey) }
     }
 
     @Published var sitePermissions: [String: SitePermissionSettings] {
         didSet { saveCodable(sitePermissions, forKey: sitePermissionsKey) }
-    }
-
-    @Published private(set) var adBlockFilterLists: [FilterListRecord] {
-        didSet { saveCodable(adBlockFilterLists, forKey: adBlockFilterListsKey) }
     }
 
     @Published var customSearchEngines: [CustomSearchEngine] {
@@ -255,7 +245,6 @@ class SettingsStore: ObservableObject {
         autoUpdateEnabled = defaults.bool(forKey: autoUpdateKey)
         blockThirdPartyTrackers = defaults.bool(forKey: trackingThirdPartyKey)
         blockFingerprinting = defaults.object(forKey: fingerprintingKey) as? Bool ?? true
-        adBlocking = defaults.object(forKey: adBlockingKey) as? Bool ?? true
         if let raw = defaults.string(forKey: cookiesPolicyKey),
            let policy = CookiesPolicy(rawValue: raw)
         {
@@ -266,10 +255,6 @@ class SettingsStore: ObservableObject {
 
         sitePermissions =
             Self.loadCodable([String: SitePermissionSettings].self, key: sitePermissionsKey) ?? [:]
-
-        adBlockFilterLists = FilterListCatalogService.shared.normalizedRecords(
-            from: Self.loadCodable([FilterListRecord].self, key: adBlockFilterListsKey) ?? []
-        )
 
         customSearchEngines =
             Self.loadCodable([CustomSearchEngine].self, key: customSearchEnginesKey) ?? []
@@ -405,32 +390,6 @@ class SettingsStore: ObservableObject {
         customSearchEngines = engines
     }
 
-    // MARK: - Ad block filter catalog
-
-    func adBlockFilterList(id: String) -> FilterListRecord? {
-        adBlockFilterLists.first { $0.id == id }
-    }
-
-    func setAdBlockFilterLists(_ records: [FilterListRecord]) {
-        adBlockFilterLists = FilterListCatalogService.shared.normalizedRecords(from: records)
-    }
-
-    func upsertAdBlockFilterList(_ record: FilterListRecord) {
-        var records = adBlockFilterLists
-        if let index = records.firstIndex(where: { $0.id == record.id }) {
-            records[index] = record
-        } else {
-            records.append(record)
-        }
-        adBlockFilterLists = FilterListCatalogService.shared.normalizedRecords(from: records)
-    }
-
-    func removeAdBlockFilterList(id: String) {
-        adBlockFilterLists = FilterListCatalogService.shared.normalizedRecords(
-            from: adBlockFilterLists.filter { $0.id != id }
-        )
-    }
-
     func removeCustomSearchEngine(withId id: String) {
         customSearchEngines = customSearchEngines.filter { $0.id != id }
     }
@@ -494,7 +453,6 @@ class SettingsStore: ObservableObject {
         SpacePrivacySettings(
             blockThirdPartyTrackers: blockThirdPartyTrackers,
             blockFingerprinting: blockFingerprinting,
-            adBlocking: adBlocking,
             cookiesPolicy: cookiesPolicy
         )
     }
