@@ -52,6 +52,8 @@ class Tab: ObservableObject, Identifiable {
     @Transient @Published var failedURL: URL?
     @Transient @Published var hoveredLinkURL: String?
     @Transient var isPrivate: Bool = false
+    @Transient @Published var pageZoom: CGFloat = ZoomLevels.actualSize
+    @Transient var privateZoomHost: String?
     @Transient var passwordCoordinator: PasswordAutofillCoordinator?
     @Transient @Published var passwordOverlayState: PasswordAutofillOverlayState?
     @Transient @Published var passwordTriggerOverlayState: PasswordAutofillOverlayState?
@@ -353,6 +355,57 @@ class Tab: ObservableObject, Identifiable {
 
     func showJavaScriptConsole() {
         browserPage?.showInspectorConsole()
+    }
+
+    @MainActor
+    func zoomIn() {
+        changeZoom(to: ZoomLevels.next(after: pageZoom))
+    }
+
+    @MainActor
+    func zoomOut() {
+        changeZoom(to: ZoomLevels.previous(before: pageZoom))
+    }
+
+    @MainActor
+    func resetZoom() {
+        changeZoom(to: ZoomLevels.actualSize)
+    }
+
+    /// Sets the saved zoom of the URL's site on the page.
+    @MainActor
+    func applySiteZoom(for url: URL?) {
+        let host = SiteZoomStore.host(for: url)
+        // A private tab keeps its own zoom while it stays on the site it was zoomed on.
+        if isPrivate, privateZoomHost != nil, host == privateZoomHost {
+            setPageZoom(pageZoom)
+            return
+        }
+        privateZoomHost = nil
+        setPageZoom(SiteZoomStore.shared.zoom(for: host))
+    }
+
+    /// Zooms the page and, outside private windows, saves the zoom for every tab of the site.
+    @MainActor
+    private func changeZoom(to zoom: CGFloat) {
+        guard ResponsiveModeStore.shared.mode(for: id) == nil else { return }
+        let host = SiteZoomStore.host(for: url)
+        setPageZoom(zoom)
+        if isPrivate {
+            privateZoomHost = host
+            return
+        }
+        guard let host else { return }
+        SiteZoomStore.shared.setZoom(zoom, for: host)
+        tabManager?.applySiteZoom(toTabsOn: host, except: id)
+    }
+
+    @MainActor
+    private func setPageZoom(_ zoom: CGFloat) {
+        pageZoom = zoom
+        // Responsive mode owns the page zoom while it is on; it puts the zoom back when it closes.
+        guard ResponsiveModeStore.shared.mode(for: id) == nil else { return }
+        browserPage?.pageZoom = zoom
     }
 
     func refreshBrowserPageForPrivacySettings() {
