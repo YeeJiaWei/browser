@@ -374,20 +374,30 @@ final class BrowserPrivacyService {
 
     private let ruleListStore = WKContentRuleListStore.default()!
     private let cacheLock = NSLock()
-    private let artifactStore = ContentBlockerArtifactStore.shared
     private var cachedRuleLists: [String: WKContentRuleList] = [:]
     private var pendingRuleListCallbacks: [String: [(WKContentRuleList?) -> Void]] = [:]
 
-    func activeRuleListIdentifiers(for spaceID: UUID) -> [String] {
-        let privacySettings = SettingsStore.shared.privacySettings(for: spaceID)
-        guard privacySettings.adBlock.enabled else { return [] }
+    init() {
+        removeLegacyAdBlockData()
+    }
 
-        return SettingsStore.shared.adBlockFilterLists
-            .filter { privacySettings.adBlock.enabledListIDs.contains($0.id) }
-            .flatMap { record -> [String] in
-                guard let revision = record.activeRevision else { return [] }
-                return artifactStore.ruleListIdentifiers(for: record.id, revision: revision)
+    // Deletes the filter lists, compiled rule lists and settings that the removed ad blocker left behind.
+    private func removeLegacyAdBlockData() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: "settings.tracking.adBlocking")
+        defaults.removeObject(forKey: "settings.adBlock.filterLists")
+
+        if let supportURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+            let artifactsURL = supportURL.appendingPathComponent("Ora/ContentBlockers", isDirectory: true)
+            try? FileManager.default.removeItem(at: artifactsURL)
+        }
+
+        let store = ruleListStore
+        store.getAvailableContentRuleListIdentifiers { identifiers in
+            for identifier in identifiers ?? [] where identifier.hasPrefix("com.orabrowser.adblock") {
+                store.removeContentRuleList(forIdentifier: identifier) { _ in }
             }
+        }
     }
 
     func prepareConfiguration(
@@ -452,7 +462,7 @@ final class BrowserPrivacyService {
             identifiers.append(StaticRuleListIdentifier.allCookies.rawValue)
         }
 
-        return identifiers + activeRuleListIdentifiers(for: spaceID)
+        return identifiers
     }
 
     private func applyCookiePolicy(
@@ -503,7 +513,7 @@ final class BrowserPrivacyService {
                 return
             }
 
-            guard let encodedRuleList = Self.encodedRuleList(for: identifier, artifactStore: self.artifactStore) else {
+            guard let encodedRuleList = Self.encodedRuleList(for: identifier) else {
                 self.finishLoadingRuleList(identifier, ruleList: nil)
                 return
             }
@@ -531,10 +541,7 @@ final class BrowserPrivacyService {
         callbacks.forEach { $0(ruleList) }
     }
 
-    private static func encodedRuleList(
-        for identifier: String,
-        artifactStore: ContentBlockerArtifactStore
-    ) -> String? {
+    private static func encodedRuleList(for identifier: String) -> String? {
         switch identifier {
         case StaticRuleListIdentifier.trackers.rawValue:
             return encodeRules(networkBlockingRules(for: trackerDomains))
@@ -556,7 +563,7 @@ final class BrowserPrivacyService {
                 ]
             ])
         default:
-            return artifactStore.encodedRuleList(for: identifier)
+            return nil
         }
     }
 

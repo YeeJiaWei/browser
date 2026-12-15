@@ -95,7 +95,7 @@ struct ResponsiveWebViewTests {
     // Creates a private page with Ora's default configuration and no privacy rules that change the page.
     private func makePage() -> BrowserPage {
         let profile = BrowserEngine.shared.makeProfile(identifier: UUID(), isPrivate: true)
-        let privacy = SpacePrivacySettings(blockFingerprinting: false, adBlocking: false)
+        let privacy = SpacePrivacySettings(blockFingerprinting: false)
         let configuration = BrowserPageConfiguration.oraDefault(userScripts: [], privacySettings: privacy)
         return BrowserEngine.shared.makePage(profile: profile, configuration: configuration, delegate: nil)
     }
