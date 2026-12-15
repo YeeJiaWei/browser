@@ -80,9 +80,8 @@ class AppState: ObservableObject {
 struct OraApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-    /// Shared model container that uses the same configuration as the main browser
-    private let sharedModelContainer: ModelContainer? =
-        try? ModelConfiguration.createOraContainer(isPrivate: false)
+    /// The database connection that the browser windows also use
+    private let sharedStore = OraStore.shared
 
     var body: some Scene {
         WindowGroup(id: "normal") {
@@ -106,12 +105,12 @@ struct OraApp: App {
         .handlesExternalEvents(matching: [])
 
         WindowGroup("Settings", id: "settings") {
-            if let sharedModelContainer {
+            if let sharedStore {
                 SettingsWindowRoot()
                     .environmentObject(AppearanceManager.shared)
                     .environmentObject(UpdateService.shared)
                     .environmentObject(DefaultBrowserManager.shared)
-                    .modelContainer(sharedModelContainer)
+                    .modelContext(sharedStore.context)
             } else {
                 // Fallback UI when SwiftData is completely broken
                 VStack {
