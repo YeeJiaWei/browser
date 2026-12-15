@@ -38,8 +38,13 @@ struct OraRoot: View {
         let container: ModelContainer
         let modelContext: ModelContext
         do {
-            container = try ModelConfiguration.createOraContainer(isPrivate: isPrivate)
-            modelContext = ModelContext(container)
+            if !isPrivate, let store = OraStore.shared {
+                container = store.container
+                modelContext = store.context
+            } else {
+                container = try ModelConfiguration.createOraContainer(isPrivate: isPrivate)
+                modelContext = ModelContext(container)
+            }
         } catch {
             deleteSwiftDataStore("OraData.sqlite")
             fatalError("Failed to initialize ModelContainer: \(error)")
@@ -113,6 +118,7 @@ struct OraRoot: View {
             .modelContext(downloadContext)
             .withTheme()
             .enableInjection()
+            .onDisappear { tabManager.releaseHostedTabs() }
             .onAppear {
                 downloadManager.toastManager = toastManager
 

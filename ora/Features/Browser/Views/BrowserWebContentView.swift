@@ -70,11 +70,14 @@ struct BrowserWebContentView: View {
 struct BrowserTabLayer: View {
     @Environment(\.theme) var theme
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var tabManager: TabManager
     let tab: Tab
     let isActive: Bool
 
     var body: some View {
-        if tab.isWebViewReady {
+        if tabManager.isHostedElsewhere(tab) {
+            hostedElsewhere
+        } else if tab.isWebViewReady {
             if tab.hasNavigationError, let error = tab.navigationError {
                 StatusPageView(
                     error: error,
@@ -135,6 +138,19 @@ struct BrowserTabLayer: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+
+    // Stands in for a tab that another window shows, since one page can be in one window only.
+    private var hostedElsewhere: some View {
+        VStack(spacing: 12) {
+            Text("This tab is open in another window")
+                .font(.system(size: 14))
+                .foregroundColor(theme.foreground.opacity(0.6))
+            OraButton(label: "Show Here", variant: .secondary, action: { tabManager.activateTab(tab) })
+                .fixedSize()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.background)
     }
 
     // True when the tab shows an empty about:blank page that WebKit would paint white.
