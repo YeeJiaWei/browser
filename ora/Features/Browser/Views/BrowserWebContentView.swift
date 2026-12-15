@@ -93,6 +93,11 @@ struct BrowserTabLayer: View {
             } else if let page = tab.browserPage {
                 ResponsivePageFrame(tabID: tab.id, page: page) { BrowserPageView(page: page, isActive: isActive) }
                     .id(tab.id)
+                    .overlay {
+                        if isBlankPage {
+                            Rectangle().fill(theme.background).allowsHitTesting(false)
+                        }
+                    }
                     .overlay(alignment: .topLeading) {
                         if let triggerState = tab.passwordTriggerOverlayState {
                             PasswordAutofillTriggerView(overlay: triggerState, tab: tab)
@@ -130,5 +135,10 @@ struct BrowserTabLayer: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+
+    // True when the tab shows an empty about:blank page that WebKit would paint white.
+    private var isBlankPage: Bool {
+        tab.url.absoluteString == "about:blank" && !tab.isLoading
     }
 }
