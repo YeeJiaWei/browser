@@ -47,17 +47,6 @@ struct URLBar: View {
         theme.foreground.opacity(0.5)
     }
 
-    private func shareCurrentPage(tab: Tab, sourceView: NSView, sourceRect: NSRect) {
-        let url = tab.url
-        let title = tab.title.isEmpty ? "Shared from Ora" : tab.title
-        let items: [Any] = [title, url]
-        let picker = NSSharingServicePicker(items: items)
-        picker.delegate = nil
-        DispatchQueue.main.async {
-            picker.show(relativeTo: sourceRect, of: sourceView, preferredEdge: .minY)
-        }
-    }
-
     // MARK: - Inline Launcher
 
     private func startEditing() {
@@ -229,14 +218,7 @@ struct URLBar: View {
                 }
                 .zIndex(1)
 
-                URLBarMenuButton(
-                    foregroundColor: buttonForegroundColor,
-                    onShare: { sourceView, sourceRect in
-                        if let activeTab = tabManager.activeTab {
-                            shareCurrentPage(tab: activeTab, sourceView: sourceView, sourceRect: sourceRect)
-                        }
-                    }
-                )
+                URLBarSpaceButton(tab: tab)
 
                 if sidebarManager.sidebarPosition == .secondary {
                     URLBarButton(

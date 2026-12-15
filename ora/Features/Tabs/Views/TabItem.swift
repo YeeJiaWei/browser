@@ -177,7 +177,7 @@ struct TabItem: View {
     }
 
     private var tabTitle: some View {
-        Text(tab.title)
+        Text(tab.title.isEmpty ? "New Tab" : tab.title)
             .font(.system(size: 12))
             .foregroundColor(textColor)
             .lineLimit(1)

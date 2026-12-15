@@ -143,6 +143,14 @@ class TabManager: ObservableObject {
         try? modelContext.save()
     }
 
+    // Moves a tab to another space and reloads it with that space's logins and cookies.
+    func switchSpace(of tab: Tab, to container: TabContainer) {
+        guard tab.container.id != container.id else { return }
+        moveTabToContainer(tab, toContainer: container)
+        if activeTab?.id == tab.id { activeContainer = container }
+        tab.refreshBrowserPageForPrivacySettings()
+    }
+
     private func initializeActiveContainerAndTab() {
         // Ensure containers are fetched
         let containers = fetchContainers()

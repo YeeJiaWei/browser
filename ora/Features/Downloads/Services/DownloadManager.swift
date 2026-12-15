@@ -6,7 +6,6 @@ import SwiftUI
 class DownloadManager: ObservableObject {
     @Published var activeDownloads: [Download] = []
     @Published var recentDownloads: [Download] = []
-    @Published var isShowingDownloadsHistory = false
 
     let modelContainer: ModelContainer
     let modelContext: ModelContext
