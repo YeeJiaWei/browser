@@ -289,7 +289,6 @@ struct SpacesSettingsView: View {
         reloadContainers()
         selectedContainerId = newId
         toastManager.show("Created \(emoji) \(name)", icon: .system("checkmark.circle"))
-        Task { await AdBlockService.shared.registerSpace(containerId: newId) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { importTargetContainerId = newId }
     }
 
