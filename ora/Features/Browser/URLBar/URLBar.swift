@@ -35,16 +35,6 @@ struct URLBar: View {
 
     // MARK: - Helpers
 
-    private func getForegroundColor(_ tab: Tab) -> Color {
-        let nsColor = NSColor(tab.backgroundColor)
-        if let ciColor = CIColor(color: nsColor) {
-            let luminance = 0.299 * ciColor.red + 0.587 * ciColor.green + 0.114 * ciColor.blue
-            return luminance < 0.5 ? .white : .black
-        } else {
-            return .black
-        }
-    }
-
     private func triggerCopy(_ text: String) {
         ClipboardUtils.triggerCopy(
             text,
@@ -54,7 +44,7 @@ struct URLBar: View {
     }
 
     var buttonForegroundColor: Color {
-        return tabManager.activeTab.map { getForegroundColor($0).opacity(0.5) } ?? .gray
+        theme.foreground.opacity(0.5)
     }
 
     private func shareCurrentPage(tab: Tab, sourceView: NSView, sourceRect: NSRect) {
@@ -261,7 +251,7 @@ struct URLBar: View {
             .padding(4)
             .background(
                 Rectangle()
-                    .fill(tab.backgroundColor)
+                    .fill(theme.background)
             )
             .animation(.easeOut(duration: 0.25), value: isEditing)
             // Hidden button for keyboard shortcut
@@ -396,8 +386,8 @@ struct URLBar: View {
                 onMoveDown: {
                     launcherViewModel.moveFocusedElement(.down)
                 },
-                cursorColor: getForegroundColor(tab).opacity(0.8),
-                textColor: getForegroundColor(tab).opacity(0.7),
+                cursorColor: theme.foreground.opacity(0.8),
+                textColor: theme.foreground.opacity(0.7),
                 placeholder: "Search the web or enter URL..."
             )
             .textFieldStyle(PlainTextFieldStyle())
