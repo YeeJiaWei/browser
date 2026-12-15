@@ -67,7 +67,9 @@ final class TabBrowserPageDelegate: BrowserPageDelegate {
             }
 
         case .committed:
-            tab.applySiteZoom(for: event.url ?? tab.url)
+            MainActor.assumeIsolated {
+                tab.applySiteZoom(for: event.url ?? tab.url)
+            }
             tab.isLoading = event.isLoading
             tab.loadingProgress = event.progress
             if let title = event.title, !title.isEmpty {

@@ -4,9 +4,10 @@ import SwiftUI
 struct ZoomBadge: View {
     @ObservedObject var tab: Tab
     let foregroundColor: Color
+    @ObservedObject private var responsiveModes = ResponsiveModeStore.shared
 
     var body: some View {
-        if !ZoomLevels.isActualSize(tab.pageZoom) {
+        if !ZoomLevels.isActualSize(tab.pageZoom), responsiveModes.mode(for: tab.id) == nil {
             let percent = ZoomLevels.percent(tab.pageZoom)
             Button {
                 tab.resetZoom()
