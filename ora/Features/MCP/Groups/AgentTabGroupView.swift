@@ -13,7 +13,7 @@ struct AgentTabGroupView: View {
     @EnvironmentObject var dialogManager: DialogManager
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 2) {
             AgentTabGroupHeader(
                 group: group,
                 tabCount: tabs.count,
@@ -25,7 +25,7 @@ struct AgentTabGroupView: View {
                 onClose: closeGroup
             )
             if !shownTabs.isEmpty {
-                VStack(spacing: 8) {
+                VStack(spacing: 2) {
                     ForEach(shownTabs) { tab in
                         TabItem(
                             tab: tab,
@@ -39,15 +39,25 @@ struct AgentTabGroupView: View {
                         )
                     }
                 }
-                .padding(.leading, 19)
+                .padding(.leading, 6)
                 .overlay(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(AgentGroupPalette.color(at: group.colorIndex))
+                        .fill(groupColor)
                         .frame(width: 2)
-                        .padding(.leading, 11)
                 }
             }
         }
+        .padding(3)
+        .background(groupColor.opacity(0.14), in: .rect(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(groupColor.opacity(0.35), lineWidth: 1)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var groupColor: Color {
+        AgentGroupPalette.color(at: group.colorIndex)
     }
 
     private var shownTabs: [Tab] {

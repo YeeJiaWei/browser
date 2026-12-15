@@ -15,7 +15,7 @@ enum SpaceTools {
     // Formats one Space line.
     static func spaceLine(_ container: TabContainer, isActive: Bool) -> String {
         "space_id=\(container.id.uuidString) name=\"\(quoted(container.name))\" emoji=\(container.emoji) "
-            + "tabs=\(container.tabs.count) active=\(isActive)"
+            + "icon=\"\(quoted(SpaceIconPalette.describe(container)))\" tabs=\(container.tabs.count) active=\(isActive)"
     }
 
     // Finds a Space by id or by name (without case), or throws the message the agent sees.

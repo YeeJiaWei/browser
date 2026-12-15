@@ -111,7 +111,11 @@ struct TabItem: View {
             )
             tabTitle
             Spacer()
-            actionButton
+            if isHovering {
+                actionButton
+            } else {
+                openedInSpaceMark
+            }
         }
         .onAppear {
             if tabManager.isActive(tab) {
@@ -138,9 +142,10 @@ struct TabItem: View {
                 }
             }
         }
-        .padding(8)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
         .opacity(isDragging ? 0.0 : 1.0)
-        .background(backgroundColor, in: .rect(cornerRadius: 10))
+        .background(backgroundColor, in: .rect(cornerRadius: 8))
         .overlay(
             isDragging ?
                 ConditionallyConcentricRectangle(cornerRadius: 10)
@@ -173,7 +178,7 @@ struct TabItem: View {
 
     private var tabTitle: some View {
         Text(tab.title)
-            .font(.system(size: 13))
+            .font(.system(size: 12))
             .foregroundColor(textColor)
             .lineLimit(1)
     }
@@ -195,6 +200,20 @@ struct TabItem: View {
 
     private var textColor: Color {
         isSelected ? .white : theme.foreground
+    }
+
+    // Shows the icon of the space whose logins the tab uses.
+    private var openedInSpaceMark: some View {
+        SpaceAvatar(container: tab.container, size: 16)
+            .help(spaceMarkHelp)
+    }
+
+    private var spaceMarkHelp: String {
+        let space = tab.container
+        guard let originId = tab.openedInContainerId, originId != space.id,
+              let origin = availableContainers.first(where: { $0.id == originId })
+        else { return "In \(space.name)" }
+        return "In \(space.name) · opened in \(origin.name)"
     }
 
     @ViewBuilder

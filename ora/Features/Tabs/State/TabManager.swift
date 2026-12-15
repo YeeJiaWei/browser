@@ -16,6 +16,7 @@ private struct ClosedTabSnapshot {
     let type: TabType
     let order: Int
     let backgroundColorHex: String
+    let openedInContainerId: UUID?
     let isPrivate: Bool
 
     init(tab: Tab) {
@@ -31,6 +32,7 @@ private struct ClosedTabSnapshot {
         type = tab.type
         order = tab.order
         backgroundColorHex = tab.backgroundColorHex
+        openedInContainerId = tab.openedInContainerId
         isPrivate = tab.isPrivate
     }
 }
@@ -163,20 +165,34 @@ class TabManager: ObservableObject {
     }
 
     @discardableResult
-    func createContainer(name: String = "Default", emoji: String = "•") -> TabContainer {
+    func createContainer(name: String = "Default", emoji: String = "•", activate: Bool = true) -> TabContainer {
         let newContainer = TabContainer(name: name, emoji: emoji)
         modelContext.insert(newContainer)
-        activeContainer = newContainer
-        self.activeTab = nil
+        if activate {
+            activeContainer = newContainer
+            self.activeTab = nil
+        }
         try? modelContext.save()
         //        _ = fetchContainers() // Refresh containers
+        NotificationCenter.default.post(name: .spacesDidChange, object: nil)
         return newContainer
+    }
+
+    // Sets a space's name, emoji and icon colour.
+    func updateSpaceIcon(id: UUID, name: String, emoji: String, colorHex: String?) {
+        guard let container = fetchContainer(id: id) else { return }
+        container.name = name
+        container.emoji = emoji
+        container.colorHex = colorHex
+        try? modelContext.save()
+        NotificationCenter.default.post(name: .spacesDidChange, object: nil)
     }
 
     func renameContainer(_ container: TabContainer, name: String, emoji: String) {
         container.name = name
         container.emoji = emoji
         try? modelContext.save()
+        NotificationCenter.default.post(name: .spacesDidChange, object: nil)
     }
 
     func deleteContainer(_ container: TabContainer) {
@@ -210,6 +226,7 @@ class TabManager: ObservableObject {
             modelContext.delete(containerToDelete)
             try? modelContext.save()
             SettingsStore.shared.removeContainerSettings(for: containerId)
+            NotificationCenter.default.post(name: .spacesDidChange, object: nil)
 
             activateFallbackContainerIfNeeded(afterDeletingActiveContainer: wasActiveContainer)
         }
@@ -425,6 +442,7 @@ class TabManager: ObservableObject {
         restoredTab.createdAt = snapshot.createdAt
         restoredTab.lastAccessedAt = snapshot.lastAccessedAt
         restoredTab.backgroundColorHex = snapshot.backgroundColorHex
+        restoredTab.openedInContainerId = snapshot.openedInContainerId
 
         modelContext.insert(restoredTab)
         container.tabs.append(restoredTab)
@@ -567,9 +585,9 @@ class TabManager: ObservableObject {
     }
 
     func selectTabAtIndex(_ index: Int) {
-        guard let container = activeContainer else { return }
-
-        let allTabs = container.tabs.sorted(by: { $0.order > $1.order })
+        let allTabs = fetchContainers()
+            .sorted(by: { $0.createdAt < $1.createdAt })
+            .flatMap { $0.tabs.sorted(by: { $0.order > $1.order }) }
 
         // Handle special case: Command+9 selects the last tab
         let targetIndex = (index == 9) ? allTabs.count - 1 : index - 1

@@ -11,6 +11,7 @@ struct BrowserView: View {
     @EnvironmentObject private var privacyMode: PrivacyMode
     @EnvironmentObject private var sidebarManager: SidebarManager
     @EnvironmentObject private var toolbarManager: ToolbarManager
+    @AppStorage("ui.spacesbar.hidden") private var isSpacesBarHidden = false
 
     @ObserveInjection var inject
 
@@ -64,7 +65,13 @@ struct BrowserView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            BrowserSplitView()
+            HStack(spacing: 0) {
+                BrowserSplitView()
+                if !isSpacesBarHidden {
+                    SpacesBar()
+                        .transition(.move(edge: .trailing))
+                }
+            }
                 .ignoresSafeArea(.all)
                 .background(theme.subtleWindowBackgroundColor)
                 .background(
@@ -99,6 +106,7 @@ struct BrowserView: View {
         .edgesIgnoringSafeArea(.all)
         .enableInjection()
         .animation(.easeOut(duration: 0.1), value: showFloatingSidebar)
+        .animation(.easeInOut(duration: 0.2), value: isSpacesBarHidden)
         .onChange(of: showFloatingSidebar) { _, visible in
             injectSidebarMouseShield(visible: visible)
         }

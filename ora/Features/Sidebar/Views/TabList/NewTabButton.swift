@@ -8,21 +8,17 @@ struct NewTabButton: View {
 
     var body: some View {
         Button(action: addNewTab) {
-            HStack(spacing: 8) {
-                Image(systemName: "plus")
-                    .frame(width: 12, height: 12)
-
-                Text("New Tab")
-                    .font(.system(size: 13, weight: .medium))
-            }
-            .foregroundColor(.secondary)
-            .padding(8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(isHovering ? theme.activeTabBackground.opacity(0.1) : .clear, in: .rect(cornerRadius: 10))
-            .contentShape(ConditionallyConcentricRectangle(cornerRadius: 10))
-            .geometryGroup()
+            Image(systemName: "plus")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(.secondary)
+                .frame(width: 24, height: 24)
+                .background(isHovering ? theme.activeTabBackground.opacity(0.1) : .clear, in: .rect(cornerRadius: 6))
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
+        .help("New Tab")
+        .padding(.leading, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -10,20 +10,19 @@ struct AgentTabGroupHeader: View {
     @State private var isHovering = false
 
     var body: some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(AgentGroupPalette.color(at: group.colorIndex))
-                .frame(width: 8, height: 8)
-                .frame(width: 12)
-
-            Text(group.label)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(theme.foreground)
-                .lineLimit(1)
-
-            Text("\(tabCount)")
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
+        HStack(spacing: 6) {
+            HStack(spacing: 4) {
+                Text(group.label)
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                Text("\(tabCount)")
+                    .font(.system(size: 10, weight: .medium))
+                    .opacity(0.8)
+            }
+            .foregroundColor(AgentGroupPalette.labelColor(at: group.colorIndex))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(groupColor, in: .capsule)
 
             Spacer()
 
@@ -32,17 +31,21 @@ struct AgentTabGroupHeader: View {
             }
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 9, weight: .semibold))
                 .foregroundColor(.secondary)
                 .rotationEffect(.degrees(group.isCollapsed ? 0 : 90))
                 .frame(width: 12, height: 12)
         }
-        .padding(8)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isHovering ? theme.activeTabBackground.opacity(0.1) : .clear, in: .rect(cornerRadius: 10))
-        .contentShape(ConditionallyConcentricRectangle(cornerRadius: 10))
+        .contentShape(Rectangle())
         .onTapGesture(perform: onToggle)
         .onHover { isHovering = $0 }
         .geometryGroup()
+    }
+
+    private var groupColor: Color {
+        AgentGroupPalette.color(at: group.colorIndex)
     }
 }

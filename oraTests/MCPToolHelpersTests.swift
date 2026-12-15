@@ -49,6 +49,16 @@ struct MCPToolHelpersTests {
         #expect(line == "tab_id=4 owned=true space=\"Work\" title=\"Say 'hi'\" url=https://a.test/")
     }
 
+    @Test @MainActor func tabLinesCarryTheSpaceIdAndIcon() {
+        let spaceID = UUID()
+        let line = TabTools.tabLine(
+            id: 4, owned: true, space: "Work", title: "T", url: "https://a.test/",
+            spaceID: spaceID, spaceIcon: "blue 💼"
+        )
+        #expect(line == "tab_id=4 owned=true space=\"Work\" space_id=\(spaceID.uuidString) "
+            + "space_icon=\"blue 💼\" title=\"T\" url=https://a.test/")
+    }
+
     @Test @MainActor func loadWaiterEndsAfterALoadStartsAndStops() async {
         let waiter = PageLoadWaiter()
         waiter.loadingChanged(false)

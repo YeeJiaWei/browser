@@ -32,6 +32,7 @@ class Tab: ObservableObject, Identifiable {
     var order: Int
     var faviconLocalFile: URL?
     var backgroundColorHex: String = "#000000"
+    var openedInContainerId: UUID?
 
     //    @Transient @Published var backgroundColor: Color = Color(.black)
     @Transient var isPlayingMedia: Bool = false
@@ -90,6 +91,7 @@ class Tab: ObservableObject, Identifiable {
         self.type = type
         self.isPlayingMedia = isPlayingMedia
         self.container = container
+        self.openedInContainerId = container.id
         self.order = order
         self.historyManager = historyManager
         self.downloadManager = downloadManager

@@ -14,15 +14,14 @@ struct NormalTabsList: View {
             TabContainer
         ) -> Void
     let onAddNewTab: () -> Void
-    var afterNewTabButton: AnyView?
+    var groupsSection: AnyView?
     @Query var containers: [TabContainer]
     @EnvironmentObject var tabManager: TabManager
     @State private var previousTabIds: [UUID] = []
 
     var body: some View {
-        VStack(spacing: 8) {
-            NewTabButton(addNewTab: onAddNewTab)
-            if let afterNewTabButton { afterNewTabButton }
+        VStack(spacing: 2) {
+            if let groupsSection { groupsSection }
             ForEach(tabs) { tab in
                 TabItem(
                     tab: tab,
@@ -48,6 +47,7 @@ struct NormalTabsList: View {
                 ))
                 .animation(.spring(response: 0.3, dampingFraction: 0.8), value: shouldAnimate(tab))
             }
+            NewTabButton(addNewTab: onAddNewTab)
         }
         .onAppear {
             previousTabIds = tabs.map(\.id)

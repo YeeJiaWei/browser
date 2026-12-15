@@ -312,6 +312,12 @@ enum KeyboardShortcuts {
             category: "App",
             defaultChord: KeyChord(keyEquivalent: .init("d"), modifiers: [.command, .shift])
         )
+        static let toggleSpacesBar = KeyboardShortcutDefinition(
+            id: "app.toggleSpacesBar",
+            name: "Toggle Spaces Sidebar",
+            category: "App",
+            defaultChord: KeyChord(keyEquivalent: .init("s"), modifiers: [.command, .shift])
+        )
     }
 
     /// All keyboard shortcut definitions
@@ -344,7 +350,7 @@ enum KeyboardShortcuts {
         Developer.toggleDevTools, Developer.showJavaScriptConsole, Developer.reloadIgnoringCache, Developer.responsiveDesignMode,
 
         // App
-        App.quit, App.hide, App.preferences, App.toggleSidebar, App.toggleToolbar
+        App.quit, App.hide, App.preferences, App.toggleSidebar, App.toggleToolbar, App.toggleSpacesBar
     ]
 
     /// Get shortcuts grouped by category for settings display
