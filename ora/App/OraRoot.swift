@@ -336,6 +336,22 @@ struct OraRoot: View {
                         }
                     }
 
+                NotificationCenter.default
+                    .addObserver(forName: .toggleWebInspector, object: nil, queue: .main) { note in
+                        Task { @MainActor in
+                            guard note.object as? NSWindow === window ?? NSApp.keyWindow else { return }
+                            tabManager.activeTab?.toggleWebInspector()
+                        }
+                    }
+
+                NotificationCenter.default
+                    .addObserver(forName: .showJavaScriptConsole, object: nil, queue: .main) { note in
+                        Task { @MainActor in
+                            guard note.object as? NSWindow === window ?? NSApp.keyWindow else { return }
+                            tabManager.activeTab?.showJavaScriptConsole()
+                        }
+                    }
+
                 // Clear cookies and reload
                 NotificationCenter.default
                     .addObserver(forName: .clearCookiesAndReload, object: nil, queue: .main) { note in

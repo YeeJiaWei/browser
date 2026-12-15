@@ -345,6 +345,14 @@ class Tab: ObservableObject, Identifiable {
         browserPage?.reload()
     }
 
+    func toggleWebInspector() {
+        browserPage?.toggleInspector()
+    }
+
+    func showJavaScriptConsole() {
+        browserPage?.showInspectorConsole()
+    }
+
     func refreshBrowserPageForPrivacySettings() {
         guard isWebViewReady,
               let historyManager,

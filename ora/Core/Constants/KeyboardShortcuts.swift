@@ -255,9 +255,15 @@ enum KeyboardShortcuts {
     enum Developer {
         static let toggleDevTools = KeyboardShortcutDefinition(
             id: "developer.toggleDevTools",
-            name: "Toggle DevTools",
+            name: "Show Web Inspector",
             category: "Developer",
             defaultChord: KeyChord(keyEquivalent: .init("i"), modifiers: [.command, .option])
+        )
+        static let showJavaScriptConsole = KeyboardShortcutDefinition(
+            id: "developer.showJavaScriptConsole",
+            name: "Show JavaScript Console",
+            category: "Developer",
+            defaultChord: KeyChord(keyEquivalent: .init("c"), modifiers: [.command, .option])
         )
         static let reloadIgnoringCache = KeyboardShortcutDefinition(
             id: "developer.reloadIgnoringCache",
@@ -335,7 +341,7 @@ enum KeyboardShortcuts {
         Zoom.zoomIn, Zoom.zoomOut, Zoom.reset,
 
         // Developer
-        Developer.toggleDevTools, Developer.reloadIgnoringCache, Developer.responsiveDesignMode,
+        Developer.toggleDevTools, Developer.showJavaScriptConsole, Developer.reloadIgnoringCache, Developer.responsiveDesignMode,
 
         // App
         App.quit, App.hide, App.preferences, App.toggleSidebar, App.toggleToolbar

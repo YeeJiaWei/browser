@@ -31,6 +31,10 @@ extension Notification.Name {
     static let clearCookiesAndReload = Notification.Name("ClearCookiesAndReload")
     static let spacePrivacySettingsChanged = Notification.Name("SpacePrivacySettingsChanged")
 
+    // Developer
+    static let toggleWebInspector = Notification.Name("ToggleWebInspector")
+    static let showJavaScriptConsole = Notification.Name("ShowJavaScriptConsole")
+
     /// App lifecycle
     static let quitRequested = Notification.Name("QuitRequested")
 }
