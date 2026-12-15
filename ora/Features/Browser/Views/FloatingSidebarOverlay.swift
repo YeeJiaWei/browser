@@ -10,7 +10,6 @@ struct FloatingSidebarOverlay: View {
     @Binding var isMouseOverSidebar: Bool
 
     var sidebarFraction: FractionHolder
-    let isDownloadsOpen: Bool
 
     @State private var dragFraction: CGFloat?
 
@@ -65,9 +64,6 @@ struct FloatingSidebarOverlay: View {
                         get: { showFloatingSidebar },
                         set: { newValue in
                             isMouseOverSidebar = newValue
-                            if !newValue, isDownloadsOpen {
-                                return
-                            }
                             showFloatingSidebar = newValue
                         }
                     ),

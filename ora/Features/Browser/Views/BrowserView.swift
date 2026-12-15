@@ -11,7 +11,6 @@ struct BrowserView: View {
     @EnvironmentObject private var privacyMode: PrivacyMode
     @EnvironmentObject private var sidebarManager: SidebarManager
     @EnvironmentObject private var toolbarManager: ToolbarManager
-    @AppStorage("ui.spacesbar.hidden") private var isSpacesBarHidden = false
 
     @ObserveInjection var inject
 
@@ -65,13 +64,7 @@ struct BrowserView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            HStack(spacing: 0) {
-                BrowserSplitView()
-                if !isSpacesBarHidden {
-                    SpacesBar()
-                        .transition(.move(edge: .trailing))
-                }
-            }
+            BrowserSplitView()
                 .ignoresSafeArea(.all)
                 .background(theme.subtleWindowBackgroundColor)
                 .background(
@@ -91,8 +84,7 @@ struct BrowserView: View {
                 FloatingSidebarOverlay(
                     showFloatingSidebar: $showFloatingSidebar,
                     isMouseOverSidebar: $isMouseOverSidebar,
-                    sidebarFraction: sidebarManager.currentFraction,
-                    isDownloadsOpen: downloadManager.isShowingDownloadsHistory
+                    sidebarFraction: sidebarManager.currentFraction
                 )
             }
 
@@ -106,7 +98,6 @@ struct BrowserView: View {
         .edgesIgnoringSafeArea(.all)
         .enableInjection()
         .animation(.easeOut(duration: 0.1), value: showFloatingSidebar)
-        .animation(.easeInOut(duration: 0.2), value: isSpacesBarHidden)
         .onChange(of: showFloatingSidebar) { _, visible in
             injectSidebarMouseShield(visible: visible)
         }
@@ -115,15 +106,6 @@ struct BrowserView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .toggleSidebarPosition)) { _ in
             sidebarManager.toggleSidebarPosition()
-        }
-        .onChange(of: downloadManager.isShowingDownloadsHistory) { _, isOpen in
-            if sidebarManager.isSidebarHidden {
-                if isOpen {
-                    showFloatingSidebar = true
-                } else if !isMouseOverSidebar {
-                    showFloatingSidebar = false
-                }
-            }
         }
         .onChange(of: tabManager.activeTab) { oldTab, newTab in
             if showFloatingSidebar {
