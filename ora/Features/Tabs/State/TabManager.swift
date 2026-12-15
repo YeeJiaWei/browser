@@ -82,6 +82,7 @@ class TabManager: ObservableObject {
 
     @Query(sort: \TabContainer.lastAccessedAt, order: .reverse) var containers: [TabContainer]
 
+    let windowID = UUID()
     private var cleanupTimer: Timer?
     private var recentlyClosedTabs: [ClosedTabSnapshot] = []
     private let maxRecentlyClosedTabs = 5
@@ -151,6 +152,18 @@ class TabManager: ObservableObject {
         tab.refreshBrowserPageForPrivacySettings()
     }
 
+    // Tells whether another window shows this tab; that window cleans it up.
+    func isHostedElsewhere(_ tab: Tab) -> Bool {
+        tab.hostWindowID != nil && tab.hostWindowID != windowID
+    }
+
+    // Lets other windows show the tabs this window showed, once it closes.
+    func releaseHostedTabs() {
+        for tab in fetchContainers().flatMap(\.tabs) where tab.hostWindowID == windowID {
+            tab.hostWindowID = nil
+        }
+    }
+
     private func initializeActiveContainerAndTab() {
         // Ensure containers are fetched
         let containers = fetchContainers()
@@ -158,11 +171,13 @@ class TabManager: ObservableObject {
         // Get the last accessed container
         if let lastAccessedContainer = containers.first {
             activeContainer = lastAccessedContainer
-            // Get the last accessed tab from the active container
+            // Get the last accessed tab from the active container that no other window shows
             if let lastAccessedTab = lastAccessedContainer.tabs
+                .filter({ $0.hostWindowID == nil })
                 .sorted(by: { ($0.lastAccessedAt ?? Date.distantPast) > ($1.lastAccessedAt ?? Date.distantPast) })
                 .first
             {
+                lastAccessedTab.hostWindowID = windowID
                 activeTab = lastAccessedTab
                 activeTab?.maybeIsActive = true
             }
@@ -482,6 +497,7 @@ class TabManager: ObservableObject {
         activeTab?.maybeIsActive = false
         activeTab = tab
         activeTab?.maybeIsActive = true
+        tab.hostWindowID = windowID
         tab.lastAccessedAt = Date()
         activeContainer = tab.container
         tab.container.lastAccessedAt = Date()
@@ -515,7 +531,7 @@ class TabManager: ObservableObject {
         for container in allContainers {
             for tab in container.tabs {
                 if !tab.isAlive, tab.isWebViewReady, tab.id != activeTab?.id, !tab.isPlayingMedia,
-                   !agentTabs.contains(tab)
+                   !agentTabs.contains(tab), !isHostedElsewhere(tab)
                 {
                     tab.destroyWebView()
                 }
@@ -534,7 +550,8 @@ class TabManager: ObservableObject {
                    lastAccessed < cutoffDate,
                    tab.id != activeTab?.id,
                    !tab.isPlayingMedia,
-                   !agentTabs.contains(tab)
+                   !agentTabs.contains(tab),
+                   !isHostedElsewhere(tab)
                 {
                     closeTab(tab: tab, shouldTrackForRestore: false)
                 }
@@ -556,7 +573,8 @@ class TabManager: ObservableObject {
                 if let lastAccessed = tab.lastAccessedAt,
                    lastAccessed < cutoffDate,
                    tab.id != activeTab?.id,
-                   !tab.isPlayingMedia
+                   !tab.isPlayingMedia,
+                   !isHostedElsewhere(tab)
                 {
                     closeTab(tab: tab)
                 }

@@ -113,6 +113,7 @@ struct OraRoot: View {
             .modelContext(downloadContext)
             .withTheme()
             .enableInjection()
+            .onDisappear { tabManager.releaseHostedTabs() }
             .onAppear {
                 downloadManager.toastManager = toastManager
 

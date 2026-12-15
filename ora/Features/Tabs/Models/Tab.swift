@@ -44,6 +44,7 @@ class Tab: ObservableObject, Identifiable {
     @Transient var browserPage: BrowserPage?
     @Transient var pageDelegate: TabBrowserPageDelegate?
     @Transient @Published var isWebViewReady: Bool = false
+    @Transient @Published var hostWindowID: UUID?
     @Transient @Published var loadingProgress: Double = 10.0
     @Transient var colorUpdated = false
     @Transient var maybeIsActive = false
