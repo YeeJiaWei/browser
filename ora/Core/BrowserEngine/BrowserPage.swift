@@ -172,6 +172,25 @@ final class BrowserPage: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptM
         webView.takeSnapshot(with: snapshotConfiguration, completionHandler: completion)
     }
 
+    // Shows or hides Web Inspector, like Safari's Develop > Show Web Inspector.
+    func toggleInspector() {
+        guard let inspector = webInspector else { return }
+        let isVisible = (inspector.value(forKey: "isVisible") as? Bool) ?? false
+        let selectorName = isVisible ? "close" : "show"
+        inspector.perform(NSSelectorFromString(selectorName))
+    }
+
+    // Opens Web Inspector on the Console tab.
+    func showInspectorConsole() {
+        webInspector?.perform(NSSelectorFromString("showConsole"))
+    }
+
+    // WebKit's private _WKInspector for this web view.
+    private var webInspector: NSObject? {
+        guard webView.responds(to: NSSelectorFromString("_inspector")) else { return nil }
+        return webView.value(forKey: "_inspector") as? NSObject
+    }
+
     func closeMediaPresentations(completion: @escaping () -> Void) {
         webView.closeAllMediaPresentations(completionHandler: completion)
     }

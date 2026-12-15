@@ -92,6 +92,16 @@ struct OraCommands: Commands {
             }
             .keyboardShortcut(KeyboardShortcuts.Developer.responsiveDesignMode.keyboardShortcut)
 
+            Button("Show Web Inspector") {
+                NotificationCenter.default.post(name: .toggleWebInspector, object: NSApp.keyWindow)
+            }
+            .keyboardShortcut(KeyboardShortcuts.Developer.toggleDevTools.keyboardShortcut)
+
+            Button("Show JavaScript Console") {
+                NotificationCenter.default.post(name: .showJavaScriptConsole, object: NSApp.keyWindow)
+            }
+            .keyboardShortcut(KeyboardShortcuts.Developer.showJavaScriptConsole.keyboardShortcut)
+
             Divider()
 
             // LAYOUT
