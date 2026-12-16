@@ -3,52 +3,37 @@ import Foundation
 import Testing
 
 struct NextTabChoiceTests {
-    private let first = UUID()
-    private let second = UUID()
-    private let third = UUID()
+    private let tabA = UUID()
+    private let tabB = UUID()
+    private let tabC = UUID()
+    private let tabD = UUID()
+    private var sidebar: [UUID] { [tabA, tabB, tabC, tabD] }
 
-    private func candidate(_ id: UUID, loaded: Bool, age: TimeInterval) -> NextTabChoice.Candidate {
-        .init(id: id, isLoaded: loaded, lastAccessedAt: Date(timeIntervalSince1970: 1000 - age))
+    @Test func picksTheTabBelow() {
+        #expect(NextTabChoice.pick(in: sidebar, closing: tabB, skipping: []) == tabC)
     }
 
-    @Test func picksTheMostRecentLoadedTab() {
-        let picked = NextTabChoice.pick(
-            from: [candidate(first, loaded: true, age: 30), candidate(second, loaded: true, age: 10)],
-            closing: []
-        )
-        #expect(picked == second)
+    @Test func picksTheTabAboveWhenTheLastTabCloses() {
+        #expect(NextTabChoice.pick(in: sidebar, closing: tabD, skipping: []) == tabC)
     }
 
-    @Test func prefersALoadedTabOverANewerUnloadedTab() {
-        let picked = NextTabChoice.pick(
-            from: [candidate(first, loaded: true, age: 30), candidate(second, loaded: false, age: 10)],
-            closing: []
-        )
-        #expect(picked == first)
+    @Test func returnsNothingForTheOnlyTab() {
+        #expect(NextTabChoice.pick(in: [tabA], closing: tabA, skipping: []) == nil)
     }
 
-    @Test func picksAnUnloadedTabWhenNoTabIsLoaded() {
-        let picked = NextTabChoice.pick(
-            from: [candidate(first, loaded: false, age: 30), candidate(second, loaded: false, age: 10)],
-            closing: []
-        )
-        #expect(picked == second)
+    @Test func skipsATabBelowThatIsClosing() {
+        #expect(NextTabChoice.pick(in: sidebar, closing: tabB, skipping: [tabC]) == tabD)
     }
 
-    @Test func skipsTabsThatAreClosing() {
-        let picked = NextTabChoice.pick(
-            from: [
-                candidate(first, loaded: true, age: 5),
-                candidate(second, loaded: true, age: 10),
-                candidate(third, loaded: false, age: 20)
-            ],
-            closing: [first, second]
-        )
-        #expect(picked == third)
+    @Test func skipsAllTabsBelowAndPicksTheNearestAbove() {
+        #expect(NextTabChoice.pick(in: sidebar, closing: tabC, skipping: [tabD, tabB]) == tabA)
     }
 
-    @Test func returnsNothingWhenEveryTabIsClosing() {
-        let picked = NextTabChoice.pick(from: [candidate(first, loaded: true, age: 5)], closing: [first])
-        #expect(picked == nil)
+    @Test func returnsNothingWhenEveryOtherTabIsSkipped() {
+        #expect(NextTabChoice.pick(in: sidebar, closing: tabA, skipping: [tabB, tabC, tabD]) == nil)
+    }
+
+    @Test func picksTheFirstOpenTabWhenTheClosedTabIsNotInTheList() {
+        #expect(NextTabChoice.pick(in: [tabB, tabC], closing: tabA, skipping: [tabB]) == tabC)
     }
 }
