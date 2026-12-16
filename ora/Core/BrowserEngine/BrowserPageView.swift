@@ -4,6 +4,11 @@ import SwiftUI
 final class BrowserPageHostView: NSView {
     private(set) weak var hostedContentView: NSView?
 
+    // The page this host shows, kept when a host in a window has it for now.
+    private weak var wantedContentView: NSView?
+
+    private static let allHosts = NSHashTable<BrowserPageHostView>.weakObjects()
+
     /// False while the page is stacked, hidden, under the active tab's page.
     var isFrontPage = true
 
@@ -14,6 +19,7 @@ final class BrowserPageHostView: NSView {
         super.init(frame: frameRect)
         wantsLayer = true
         autoresizesSubviews = true
+        Self.allHosts.add(self)
     }
 
     @available(*, unavailable)
@@ -22,6 +28,13 @@ final class BrowserPageHostView: NSView {
     }
 
     func host(contentView newContentView: NSView?) {
+        wantedContentView = newContentView
+        // A host outside a window waits: taking the page now leaves it with no window if this host is dropped.
+        if window == nil, let holder = newContentView?.superview as? BrowserPageHostView, holder !== self,
+           holder.window != nil
+        {
+            return
+        }
         let previousContentView = hostedContentView
         let isSameContentView = previousContentView === newContentView
 
@@ -69,6 +82,22 @@ final class BrowserPageHostView: NSView {
 
         if shouldRestoreFirstResponder {
             window?.makeFirstResponder(newContentView)
+        }
+    }
+
+    // Takes the wanted page on joining a window, and hands it on when leaving one.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil {
+            if let wanted = wantedContentView, wanted.superview !== self {
+                host(contentView: wanted)
+            }
+        } else if let held = hostedContentView,
+                  let taker = Self.allHosts.allObjects.first(where: {
+                      $0 !== self && $0.window != nil && $0.wantedContentView === held
+                  })
+        {
+            taker.host(contentView: held)
         }
     }
 

@@ -95,6 +95,52 @@ struct BrowserPageHostViewTests {
         #expect(staleContentView.removeFromSuperviewCalls == 0)
     }
 
+    @Test func hostOutsideAWindowLeavesThePageWithAHostInAWindow() {
+        let window = makeWindow()
+        let shownHost = makeHost()
+        window.contentView?.addSubview(shownHost)
+        let waitingHost = makeHost()
+        let contentView = TrackingContentView()
+
+        shownHost.host(contentView: contentView)
+        waitingHost.host(contentView: contentView)
+
+        #expect(contentView.superview === shownHost)
+        #expect(waitingHost.hostedContentView == nil)
+    }
+
+    @Test func waitingHostTakesThePageWhenItJoinsTheWindow() {
+        let window = makeWindow()
+        let oldHost = makeHost()
+        window.contentView?.addSubview(oldHost)
+        let newHost = makeHost()
+        let contentView = TrackingContentView()
+
+        oldHost.host(contentView: contentView)
+        newHost.host(contentView: contentView)
+        window.contentView?.addSubview(newHost)
+        oldHost.removeFromSuperview()
+
+        #expect(contentView.superview === newHost)
+        #expect(contentView.window === window)
+    }
+
+    @Test func hostLeavingTheWindowHandsThePageToAHostInTheWindowThatWantsIt() {
+        let window = makeWindow()
+        let shownHost = makeHost()
+        window.contentView?.addSubview(shownHost)
+        let strayHost = makeHost()
+        let contentView = TrackingContentView()
+
+        shownHost.host(contentView: contentView)
+        window.contentView?.addSubview(strayHost)
+        strayHost.host(contentView: contentView)
+        strayHost.removeFromSuperview()
+
+        #expect(contentView.superview === shownHost)
+        #expect(contentView.window === window)
+    }
+
     @Test func cancelOperationStopsAtTheHostInsteadOfReachingTheWindow() {
         let host = makeHost()
         let nextResponder = CancelOperationSpy()
@@ -130,6 +176,15 @@ struct BrowserPageHostViewTests {
 
     private func makeHost() -> BrowserPageHostView {
         BrowserPageHostView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
+    }
+
+    private func makeWindow() -> NSWindow {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 800, height: 600),
+            styleMask: [.titled], backing: .buffered, defer: true
+        )
+        window.isReleasedWhenClosed = false
+        return window
     }
 }
 
