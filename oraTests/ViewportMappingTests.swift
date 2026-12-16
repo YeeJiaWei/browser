@@ -35,4 +35,20 @@ struct ViewportMappingTests {
         #expect(rect == CGRect(x: 0, y: 0, width: 195, height: 422))
         #expect(ViewportMapping.viewDelta(CGVector(dx: 0, dy: 300), scale: 0.5) == CGVector(dx: 0, dy: 150))
     }
+
+    @Test func viewPointsBecomeCSSPointsDividedByTheScale() {
+        let flipped = ViewportMapping.cssPoint(CGPoint(x: 241.8, y: 523.28), scale: 0.62, boundsHeight: 523, isFlipped: true)
+        #expect(abs(flipped.x - 390) < 0.0001)
+        #expect(abs(flipped.y - 844) < 0.0001)
+        let unflipped = ViewportMapping.cssPoint(CGPoint(x: 5, y: 350), scale: 0.5, boundsHeight: 400, isFlipped: false)
+        #expect(unflipped == CGPoint(x: 10, y: 100))
+        #expect(ViewportMapping.cssPoint(CGPoint(x: 1, y: 1), scale: 0, boundsHeight: 1, isFlipped: true) == .zero)
+    }
+
+    @Test func aPageAtFullScaleMapsPointsOneToOne() {
+        let point = ViewportMapping.cssPoint(CGPoint(x: 30, y: 40), scale: 1, boundsHeight: 500, isFlipped: true)
+        #expect(point == CGPoint(x: 30, y: 40))
+        let rect = CGRect(x: 10, y: 20, width: 100, height: 30)
+        #expect(ViewportMapping.viewRect(rect, scale: 1) == rect)
+    }
 }

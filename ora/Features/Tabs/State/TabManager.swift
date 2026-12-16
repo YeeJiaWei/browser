@@ -384,6 +384,7 @@ class TabManager: ObservableObject {
     }
 
     func closeTab(tab: Tab, shouldTrackForRestore: Bool = true) {
+        ResponsiveModeStore.shared.forget(tabID: tab.id)
         // If the closed tab was active, select another tab
         closingTabIDs.insert(tab.id)
         if self.activeTab?.id == tab.id {
@@ -694,6 +695,7 @@ private extension TabManager {
 
     func deleteContainerContents(_ container: TabContainer, containerId: UUID) {
         for tab in Array(container.tabs) {
+            ResponsiveModeStore.shared.forget(tabID: tab.id)
             if tab.isWebViewReady {
                 tab.destroyWebView()
             }
