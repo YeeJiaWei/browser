@@ -56,6 +56,7 @@ final class TabBrowserPageDelegate: BrowserPageDelegate {
 
         switch event.phase {
         case .started:
+            tab.isZoomBlocked = true
             progressResetWorkItem?.cancel()
             tab.clearNavigationError()
             tab.maintainSnapShots()
@@ -69,6 +70,7 @@ final class TabBrowserPageDelegate: BrowserPageDelegate {
         case .committed:
             MainActor.assumeIsolated {
                 tab.applySiteZoom(for: event.url ?? tab.url)
+                tab.isZoomBlocked = false
             }
             tab.isLoading = event.isLoading
             tab.loadingProgress = event.progress
@@ -80,6 +82,7 @@ final class TabBrowserPageDelegate: BrowserPageDelegate {
             }
 
         case .finished:
+            tab.isZoomBlocked = false
             tab.isLoading = event.isLoading
             tab.loadingProgress = event.progress
             if let title = event.title, !title.isEmpty {
@@ -106,6 +109,7 @@ final class TabBrowserPageDelegate: BrowserPageDelegate {
     }
 
     func browserPage(_ page: BrowserPage, didFailNavigationWith error: Error, failingURL: URL?) {
+        tab?.isZoomBlocked = false
         tab?.setNavigationError(error, for: failingURL)
     }
 
