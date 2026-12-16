@@ -387,13 +387,7 @@ class TabManager: ObservableObject {
         // If the closed tab was active, select another tab
         closingTabIDs.insert(tab.id)
         if self.activeTab?.id == tab.id {
-            let nextID = NextTabChoice.pick(
-                from: tab.container.tabs.map {
-                    .init(id: $0.id, isLoaded: $0.isWebViewReady, lastAccessedAt: $0.lastAccessedAt)
-                },
-                closing: closingTabIDs
-            )
-            if let nextTab = tab.container.tabs.first(where: { $0.id == nextID }) {
+            if let nextTab = nextTabAfterClosing(tab, closing: closingTabIDs) {
                 // The closing tab is about to be torn down: don't move its
                 // video into Picture in Picture, or PiP is left empty.
                 self.activateTab(nextTab, previousTabIsClosing: true)
