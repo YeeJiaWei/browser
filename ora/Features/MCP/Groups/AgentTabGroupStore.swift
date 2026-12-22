@@ -37,10 +37,4 @@ final class AgentTabGroupStore: ObservableObject {
     func label(of tab: Tab) -> String? {
         AgentTabGrouping.label(ofTab: tab.id, containerID: tab.container.id, in: groups)
     }
-
-    // Collapses an open group or expands a collapsed one.
-    func toggleCollapsed(_ groupID: UUID) {
-        guard let index = groups.firstIndex(where: { $0.id == groupID }) else { return }
-        groups[index].isCollapsed.toggle()
-    }
 }
