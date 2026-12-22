@@ -84,7 +84,7 @@ struct OraRoot: View {
     var body: some View {
         BrowserView()
             .background(WindowReader(window: $window))
-            .background(WindowFrameMemory())
+            .background(WindowFrameMemory(isPrivate: privacyMode.isPrivate))
             .background(AgentWindowRegistration(
                 tabManager: tabManager,
                 historyManager: historyManager,
