@@ -107,6 +107,7 @@ struct OraApp: App {
         .windowToolbarStyle(UnifiedCompactWindowToolbarStyle())
         .windowResizability(.contentSize)
         .defaultSize(width: 980, height: 640)
+        .handlesExternalEvents(matching: [])
         .commands { OraCommands() }
     }
 }
