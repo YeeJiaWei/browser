@@ -37,3 +37,38 @@ struct NextTabChoiceTests {
         #expect(NextTabChoice.pick(in: [tabB, tabC], closing: tabA, skipping: [tabB]) == tabC)
     }
 }
+
+struct NextTabChoiceSidebarTests {
+    private let grouped1 = UUID()
+    private let grouped2 = UUID()
+    private let otherGroupTab = UUID()
+    private let plainA = UUID()
+    private let plainB = UUID()
+
+    private func group(_ ids: [UUID], sequence: Int) -> AgentTabGroup {
+        AgentTabGroup(
+            id: UUID(), sessionID: "s\(sequence)", containerID: UUID(), label: "g", colorIndex: 0,
+            sequence: sequence, tabIDs: ids
+        )
+    }
+
+    @Test func picksTheNextTabInTheSameGroup() {
+        let groups = [group([grouped1, grouped2], sequence: 2)]
+        #expect(NextTabChoice.pick(groups: groups, ungrouped: [plainA], closing: grouped1, skipping: []) == grouped2)
+    }
+
+    @Test func picksTheGroupBelowWhenTheLastTabOfAGroupCloses() {
+        let groups = [group([grouped1], sequence: 2), group([otherGroupTab], sequence: 1)]
+        #expect(NextTabChoice.pick(groups: groups, ungrouped: [plainA], closing: grouped1, skipping: []) == otherGroupTab)
+    }
+
+    @Test func picksAGroupedTabWhenTheOnlyUngroupedTabCloses() {
+        let groups = [group([grouped1, grouped2], sequence: 1)]
+        #expect(NextTabChoice.pick(groups: groups, ungrouped: [plainA], closing: plainA, skipping: []) == grouped2)
+    }
+
+    @Test func picksTheUngroupedTabBelowAnotherUngroupedTab() {
+        let groups = [group([grouped1], sequence: 1)]
+        #expect(NextTabChoice.pick(groups: groups, ungrouped: [plainA, plainB], closing: plainA, skipping: []) == plainB)
+    }
+}

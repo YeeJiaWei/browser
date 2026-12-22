@@ -17,16 +17,11 @@ struct AgentTabGroupView: View {
             AgentTabGroupHeader(
                 group: group,
                 tabCount: tabs.count,
-                onToggle: {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                        AgentTabGroupStore.shared.toggleCollapsed(group.id)
-                    }
-                },
                 onClose: closeGroup
             )
-            if !shownTabs.isEmpty {
+            if !tabs.isEmpty {
                 VStack(spacing: 2) {
-                    ForEach(shownTabs) { tab in
+                    ForEach(tabs) { tab in
                         TabItem(
                             tab: tab,
                             isSelected: tabManager.isActive(tab),
@@ -47,21 +42,11 @@ struct AgentTabGroupView: View {
                 }
             }
         }
-        .padding(3)
-        .background(groupColor.opacity(0.14), in: .rect(cornerRadius: 10))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(groupColor.opacity(0.35), lineWidth: 1)
-        }
         .padding(.vertical, 2)
     }
 
     private var groupColor: Color {
         AgentGroupPalette.color(at: group.colorIndex)
-    }
-
-    private var shownTabs: [Tab] {
-        group.isCollapsed ? tabs.filter { tabManager.isActive($0) } : tabs
     }
 
     // Closes every tab of the group, after a confirmation when there is more than one.

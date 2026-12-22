@@ -8,5 +8,4 @@ struct AgentTabGroup: Identifiable, Equatable {
     let colorIndex: Int
     let sequence: Int
     var tabIDs: [UUID]
-    var isCollapsed = false
 }
