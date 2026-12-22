@@ -62,4 +62,17 @@ struct WindowFactoryTests {
         #expect(!window.isVisible)
         #expect(!BrowserWindows.shared.frontToBack().contains(window))
     }
+
+    @Test func aClosedBrowserWindowReleasesItsContentAndStopsAnswering() async throws {
+        let window = BrowserWindows.shared.open(inFront: false)
+        weak var content = window.contentViewController
+        try await wait { BrowserWindows.shared.frontToBack().contains(window) }
+        #expect(BrowserWindows.shared.frontToBack().contains(window))
+
+        window.close()
+        try await wait { content == nil }
+
+        #expect(content == nil)
+        #expect(QuitConfirmation.shared.ask(in: [window], bringForward: { _ in }) == .terminateNow)
+    }
 }

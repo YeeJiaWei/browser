@@ -16,7 +16,11 @@ final class BrowserWindows {
         closeObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.willCloseNotification, object: nil, queue: .main
         ) { [weak self] note in
-            MainActor.assumeIsolated { self?.closed.add(note.object as? NSWindow) }
+            MainActor.assumeIsolated {
+                guard let window = note.object as? NSWindow else { return }
+                self?.closed.add(window)
+                self?.release(window)
+            }
         }
     }
 
@@ -54,9 +58,16 @@ final class BrowserWindows {
             frame: BrowserWindowFrame.shared.frameForNewWindow(),
             inFront: inFront
         )
-        opened.removeAll { !isOpen($0) }
         opened.append(window)
         return window
+    }
+
+    // Drops the content of a closed window that Ora opened, so its tabs are free and it stops listening.
+    private func release(_ window: NSWindow) {
+        guard let index = opened.firstIndex(where: { $0 === window }) else { return }
+        opened.remove(at: index)
+        // Waits one turn so the other close observers still see the content.
+        DispatchQueue.main.async { window.contentViewController = nil }
     }
 
     // Shows a window in front of the others and activates Ora.
