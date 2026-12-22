@@ -21,10 +21,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        let targetWindow = NSApp.keyWindow ?? NSApp.windows.first(where: { $0.isVisible })
-        guard let targetWindow else { return .terminateNow }
-        NotificationCenter.default.post(name: .quitRequested, object: targetWindow)
-        return .terminateLater
+        let windows = BrowserWindows.shared
+        return QuitConfirmation.shared.ask(in: windows.frontToBack(), bringForward: windows.bringForward)
     }
 
     func applicationWillTerminate(_ notification: Notification) {

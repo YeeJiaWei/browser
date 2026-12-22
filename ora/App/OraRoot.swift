@@ -166,19 +166,9 @@ struct OraRoot: View {
                 // Cmd+Q quit confirmation
                 observeCommand(.quitRequested) { note in
                     guard isForThisWindow(note) else { return }
-                    guard window != nil else {
-                        NSApp.reply(toApplicationShouldTerminate: true)
-                        return
+                    MainActor.assumeIsolated {
+                        QuitConfirmation.shared.show(in: window, dialogManager: dialogManager)
                     }
-                    dialogManager.confirm(
-                        title: "Quit Ora?",
-                        message: "Are you sure you want to quit?",
-                        iconImage: Image("OraColorLogo"),
-                        confirmLabel: "Quit",
-                        variant: .destructive,
-                        onConfirm: { NSApp.reply(toApplicationShouldTerminate: true) },
-                        onCancel: { NSApp.reply(toApplicationShouldTerminate: false) }
-                    )
                 }
 
                 if SettingsStore.shared.autoUpdateEnabled {
