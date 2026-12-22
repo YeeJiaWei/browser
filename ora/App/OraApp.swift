@@ -21,38 +21,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        let targetWindow = NSApp.keyWindow ?? NSApp.windows.first(where: { $0.isVisible })
-        guard let targetWindow else { return .terminateNow }
-        NotificationCenter.default.post(name: .quitRequested, object: targetWindow)
-        return .terminateLater
+        let windows = BrowserWindows.shared
+        return QuitConfirmation.shared.ask(in: windows.frontToBack(), bringForward: windows.bringForward)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        BrowserWindowFrame.saveFrontmost()
+        BrowserWindowFrame.shared.saveFrontmost()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        handleIncomingURLs(urls)
-    }
-
-    func getWindow() -> NSWindow? {
-        if let key = NSApp.keyWindow { return key }
-        if let visible = NSApp.windows.first(where: { $0.isVisible }) { return visible }
-        if let any = NSApp.windows.first {
-            any.makeKeyAndOrderFront(nil)
-            return any
-        }
-        return WindowFactory.makeMainWindow(rootView: OraRoot())
-    }
-
-    func handleIncomingURLs(_ urls: [URL]) {
-        let window = getWindow()!
-        for url in urls {
-            let userInfo: [AnyHashable: Any] = ["url": url]
-            DispatchQueue.main.async {
-                NotificationCenter.default.post(name: .openURL, object: window, userInfo: userInfo)
-            }
-        }
+        BrowserWindows.shared.openLinks(urls)
     }
 }
 
