@@ -85,7 +85,7 @@ struct WindowControlButton: View {
     }
 
     private func performAction() {
-        guard let window else { return }
+        guard let window = window ?? NSApp.currentEvent?.window else { return }
         switch type {
         case .close:
             window.performClose(nil)
