@@ -1,6 +1,5 @@
 import AppKit
 import os.log
-import SwiftUI
 
 private let logger = Logger(subsystem: "com.orabrowser.ora", category: "MCP")
 
@@ -23,7 +22,7 @@ final class AgentBrowserWindows {
     }
 
     private var entries: [Entry] = []
-    private var openedWindows: [NSWindow] = []
+    private var openingWindow: NSWindow?
     private var activeBrowserWindow: ObjectIdentifier?
 
     // Records a normal (non-private) window and its managers.
@@ -54,25 +53,11 @@ final class AgentBrowserWindows {
     // Returns the current browser, opening a normal window in the background when none is open.
     func ensure() async throws -> AgentBrowser {
         if let browser = current() { return browser }
-        logger.info("No normal window is open; opening one in the background")
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-            backing: .buffered,
-            defer: false
-        )
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false
-        window.contentViewController = NSHostingController(
-            rootView: OraRoot()
-                .frame(minWidth: 500, minHeight: 360)
-                .environmentObject(DefaultBrowserManager.shared)
-        )
-        window.center()
-        window.orderBack(nil)
-        openedWindows.removeAll { !$0.isVisible }
-        openedWindows.append(window)
+        if openingWindow == nil {
+            logger.info("No normal window is open; opening one in the background")
+            openingWindow = BrowserWindows.shared.open(inFront: false)
+        }
+        defer { openingWindow = nil }
         for _ in 0 ..< 50 {
             if let browser = current() { return browser }
             try await Task.sleep(nanoseconds: 100_000_000)
@@ -83,7 +68,7 @@ final class AgentBrowserWindows {
     // Builds a browser from an entry whose window and managers are still alive.
     private static func browser(from entry: Entry) -> AgentBrowser? {
         guard let window = entry.window,
-              window.isVisible || window.isMiniaturized,
+              BrowserWindows.shared.isOpen(window),
               let tabManager = entry.tabManager,
               let historyManager = entry.historyManager,
               let downloadManager = entry.downloadManager

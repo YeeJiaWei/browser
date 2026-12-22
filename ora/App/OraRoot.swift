@@ -100,6 +100,9 @@ struct OraRoot: View {
                 )
             )
             .environment(\.window, window)
+            .onChange(of: window) { _, window in
+                if let window { BrowserWindows.shared.add(window) }
+            }
             .environmentObject(appState)
             .environmentObject(tabManager)
             .environmentObject(historyManager)
